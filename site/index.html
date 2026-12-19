@@ -129,6 +129,12 @@ main{min-height:60vh}
 .card .im img,.cat .im img,.gal .main img,.thumbs img,#sugg .th img{mix-blend-mode:multiply}
 .card .im img,.cat .im img{inset:0;width:100%;height:100%}
 .gal .main img{inset:0;width:100%;height:100%}
+.navl{font:400 20px var(--font-serif);text-decoration:none;color:var(--sale);white-space:nowrap}
+.navl:hover{text-decoration:underline}
+.save{display:inline-block;margin-top:var(--space-1);font-size:14px;font-weight:700;color:var(--olive)}
+.card .pr s{font-size:13px;color:var(--ink-faint);font-weight:400}
+.gap{font-size:13px;color:var(--ink-muted)}
+.dealhero{display:flex;align-items:baseline;gap:var(--space-4);flex-wrap:wrap}
 .foot{border-top:1px solid var(--line);padding:var(--space-6) 0 var(--space-12);font-size:13px;color:var(--ink-muted)}
 </style>
 </head>
@@ -137,6 +143,7 @@ main{min-height:60vh}
 <header class="top">
  <div class="wrap">
   <a class="logo" href="#/">איפה <span>הכי זול</span></a>
+  <a class="navl" href="#/deals">מבצעים</a>
   <div class="sbox" role="search">
    <label for="q" class="small" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">חיפוש</label>
    <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" placeholder="חפשי מוצר, דגם או מותג, למשל: blanca vagabond" autocomplete="off">
@@ -230,6 +237,7 @@ function rank(p,size){
  return {inS,out};
 }
 function bestFor(p,size){const r=rank(p,size);return r.inS[0]||null}
+const inStore=n=>(/^[A-Za-z0-9]/.test(n)?'ב-':'ב')+n;
 const nStores=p=>new Set(p.offers.map(o=>o.store)).size;
 
 // ---------- views ----------
@@ -238,11 +246,44 @@ function card(p){
  const b=mysize?bestFor(p,mysize):null;
  const price=b?b.total:p.minPrice;
  const disc=p.maxList>p.minPrice?Math.round((1-p.minPrice/p.maxList)*100):0;
- const av=!mysize?`<div class="av no">${nStores(p)>1?`ב-${nStores(p)} חנויות`:`ב${esc(STORES[p.offers[0].store].name)}`}</div>`
-  :b?`<div class="av ok">במידה ${esc(mysize)}: הכי זול ב${esc(b.st.name)}</div>`:`<div class="av no">אזל במידה ${esc(mysize)}</div>`;
+ const av=!mysize?`<div class="av no">${nStores(p)>1?`ב-${nStores(p)} חנויות`:`${esc(inStore(STORES[p.offers[0].store].name))}`}</div>`
+  :b?`<div class="av ok">במידה ${esc(mysize)}: הכי זול ${esc(inStore(b.st.name))}</div>`:`<div class="av no">אזל במידה ${esc(mysize)}</div>`;
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im">${disc>=10?`<span class="badge">עד ‎-${disc}%</span>`:''}${img(p,400)}</div>
  <div class="tx"><span class="brand">VAGABOND</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
  <div class="pr"><b>${b?'':'החל מ-'}${ilsR(price)}</b>${b?`<span class="small">כולל משלוח</span>`:''}</div>${av}</div></a>`;
+}
+
+// Deals: the saving at the cheapest store (in my size when set) against that store's regular price,
+// plus the gap between the cheapest and dearest store for the same shoe.
+function dealOf(p){
+ const sz=mysize&&p.sizes.includes(mysize)?mysize:'';
+ const inS=rank(p,sz).inS.filter(q=>sz||Object.values(q.o.sizes||{}).some(Boolean));
+ if(!inS.length)return null;
+ const b=inS[0],list=Math.max(b.o.listPrice||b.o.price,b.o.price);
+ const save=list-b.o.price,pct=list>b.o.price?Math.round(save/list*100):0;
+ const gap=inS.length>1?inS[inS.length-1].total-b.total:0;
+ return {p,b,list,save,pct,gap};
+}
+let dealSort='save';
+function deals(){
+ return P.map(dealOf).filter(d=>d&&d.pct>=15&&d.save>=50)
+  .sort(dealSort==='pct'?(a,b)=>b.pct-a.pct||b.save-a.save:dealSort==='gap'?(a,b)=>b.gap-a.gap:(a,b)=>b.save-a.save||b.pct-a.pct);
+}
+function dealCard(d){
+ const {p,b}=d;
+ return `<a class="card" href="#/p/${esc(p.id)}"><div class="im"><span class="badge">‎-${d.pct}%</span>${img(p,400)}</div>
+ <div class="tx"><span class="brand">VAGABOND</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
+ <div class="pr"><b>${ils(b.total)}</b><s>${ils(d.list)}</s></div>
+ <span class="save">חוסכת ${ilsR(d.save)} ${esc(inStore(b.st.name))}</span>
+ ${d.gap>=20?`<span class="gap">פער של ${ilsR(d.gap)} בין החנויות</span>`:''}</div></a>`;
+}
+function dealsPage(){
+ const all=deals();
+ return `<nav class="crumbs"><a href="#/">ראשי</a>›<span>מבצעים</span></nav>
+ <div class="bar"><h1>העסקאות הכי משתלמות</h1>
+  <select id="dealSort" aria-label="מיון"><option value="save"${dealSort==='save'?' selected':''}>הכי הרבה שקלים בחיסכון</option><option value="pct"${dealSort==='pct'?' selected':''}>אחוז ההנחה הכי גבוה</option><option value="gap"${dealSort==='gap'?' selected':''}>הפער הכי גדול בין חנויות</option></select>
+  <span class="small">${all.length} מבצעים${mysize?` במידה ${esc(mysize)}`:''} · מחיר סופי כולל משלוח</span></div>
+ ${all.length?`<div class="grid">${all.map(dealCard).join('')}</div>`:`<p class="empty">אין כרגע מבצעים משמעותיים${mysize?` במידה ${esc(mysize)}`:''}. נסי מידה אחרת או חזרי מחר: המחירים מתעדכנים כל 6 שעות.</p>`}`;
 }
 
 function home(){
@@ -251,6 +292,7 @@ function home(){
  return `<section class="hero"><h1>מוצאים איפה הכי משתלם לקנות</h1>
  <p>בוחרים מוצר ומידה, ואנחנו בודקים בכל החנויות את המלאי, המבצעים והמשלוח, ומראים את המחיר הסופי הכי זול.</p>
  <div class="stats"><span><b>${P.length}</b> מוצרים</span><span><b>${Object.keys(STORES).length}</b> חנויות</span><span><b>${multi}</b> מוצרים שנמכרים בכמה חנויות</span></div></section>
+ ${(()=>{const d=deals().slice(0,4);return d.length?`<div class="dept"><h2>העסקאות הכי משתלמות${mysize?` במידה ${esc(mysize)}`:''}</h2><a class="small" href="#/deals">לכל ${deals().length} המבצעים</a></div><div class="grid">${d.map(dealCard).join('')}</div>`:''})()}
  <div class="dept"><h2>נעליים</h2><span class="small">VAGABOND</span></div>
  <div class="cats">${counts.map(({c,items})=>{const rep=items.find(p=>p.imgs[0]&&p.imgs[0].wh>.8)||items.find(p=>p.imgs[0])||items[0];
   return `<a class="cat" href="#/c/${c.id}"><div class="im">${img(rep,360)}</div><div class="lb"><b>${esc(c.name)}</b><span>${items.length===1?'מוצר אחד':items.length+' מוצרים'}</span></div></a>`}).join('')}</div>
@@ -293,8 +335,8 @@ function product(p){
  let deal;
  if(!size)deal=`<div class="pick"><b>בחרי מידה</b> ונראה לך מיד איפה הכי משתלם לקנות. ${p.offers.length>1?`כרגע המחיר נע בין ${ilsR(Math.min(...p.offers.map(o=>quote(o).total)))} ל-${ilsR(Math.max(...p.offers.map(o=>quote(o).total)))} כולל משלוח.`:''}</div>`;
  else if(!inS.length)deal=`<div class="pick"><b>מידה ${esc(size)} אזלה בכל החנויות.</b> ${p.sizes.filter(s=>p.offers.some(o=>o.sizes[s])).length?`יש במלאי מידות: ${p.sizes.filter(s=>p.offers.some(o=>o.sizes[s])).join(', ')}.`:''}${sib.length>1?' אולי צבע אחר יתאים, ראי למעלה.':''}</div>`;
- else{const b=inS[0];deal=`<div class="best"><div class="lab">הכי משתלם במידה ${esc(size)}</div><div class="price">${ils(b.total)}</div><div class="store">ב${esc(b.st.name)}</div>
-  <div class="why"><b>למה כאן?</b> ${esc(why(b,inS,size,0))}</div><a class="buy" href="${esc(b.o.url)}" target="_blank" rel="noopener">לקנייה ב${esc(b.st.name)} ←</a></div>`;}
+ else{const b=inS[0];deal=`<div class="best"><div class="lab">הכי משתלם במידה ${esc(size)}</div><div class="price">${ils(b.total)}</div><div class="store">${esc(inStore(b.st.name))}</div>
+  <div class="why"><b>למה כאן?</b> ${esc(why(b,inS,size,0))}</div><a class="buy" href="${esc(b.o.url)}" target="_blank" rel="noopener">לקנייה ${esc(inStore(b.st.name))} ←</a></div>`;}
  const rows=(size?inS.slice(1):inS).map((q,i)=>`<li><span class="n">${size?i+2:i+1}</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">${esc(size?why(q,inS,size,i+1):(q.disc?`מבצע של ${q.disc}% · `:'')+(q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם'))}</span></li>`).join('')
   +out.map(q=>`<li class="na"><span class="n">—</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">אזל במידה ${esc(size)}</span></li>`).join('');
  return `<nav class="crumbs"><a href="#/">ראשי</a>›<a href="#/c/${p.cat}">${esc(p.catName)}</a>›<span>Vagabond ${esc(p.model)}</span></nav>
@@ -324,6 +366,7 @@ function route(){
  if(kind==='c'){const c=CATS.find(c=>c.id===arg);const items=c?P.filter(p=>p.cat===c.id):P;html=listing(c?c.name:'כל הנעליים',items,`<span>${esc(c?c.name:'כל הנעליים')}</span>`);}
  else if(kind==='s'){$('q').value=arg||'';html=listing(`תוצאות עבור "${arg}"`,searchItems(arg||''),`<span>חיפוש</span>`);}
  else if(kind==='p'&&byId.has(arg)){html=product(byId.get(arg));}
+ else if(kind==='deals'){html=dealsPage();}
  else html=home();
  $('app').innerHTML=html;
  document.title=kind==='p'&&byId.has(arg)?`Vagabond ${byId.get(arg).model} – איפה הכי זול`:'איפה הכי זול – השוואת מחיר סופי';
@@ -340,6 +383,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='mysize')setSize(e.target.value);
  if(e.target.id==='onlyMine'){onlyMine=e.target.checked;route()}
  if(e.target.id==='sort'){sortBy=e.target.value;route()}
+ if(e.target.id==='dealSort'){dealSort=e.target.value;route()}
 });
 function setSize(s){mysize=s;try{localStorage.setItem('pc-size',s)}catch(e){}$('mysize').value=s;route()}
 
