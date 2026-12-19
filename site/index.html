@@ -125,6 +125,10 @@ main{min-height:60vh}
 .rank .p{font-weight:700;font-size:18px;text-align:end;font-variant-numeric:tabular-nums}
 .rank .w{grid-column:2/4;font-size:14px;color:var(--ink-muted);line-height:1.45}
 .rank li.na .s,.rank li.na .p,.rank li.na .w{color:var(--ink-faint)}
+ /* store photos sit on white or light grey: multiply melts that ground into the cream well */
+.card .im img,.cat .im img,.gal .main img,.thumbs img,#sugg .th img{mix-blend-mode:multiply}
+.card .im img,.cat .im img{inset:0;width:100%;height:100%}
+.gal .main img{inset:0;width:100%;height:100%}
 .foot{border-top:1px solid var(--line);padding:var(--space-6) 0 var(--space-12);font-size:13px;color:var(--ink-muted)}
 </style>
 </head>
