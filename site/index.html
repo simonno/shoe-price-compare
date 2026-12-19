@@ -33,7 +33,16 @@ header{border-top:10px solid var(--ink)}
 .shot{background:var(--soft);aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden}
 .shot svg{width:92%;height:auto}
 #shotImg{position:absolute;inset:50px 24px 34px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#shotImg>img{position:absolute;inset:0}
+#shotImg>img{position:absolute;inset:0;transform:translate(var(--px,0%),var(--py,0%)) scale(var(--pz,1));transform-origin:center}
+.shot.photo{background:var(--pbg,#fff)!important}
+@media(min-width:821px){.shot.photo{height:var(--ph,min(62vh,560px))}}
+.tune{margin-top:8px}.tune>button{min-height:40px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
+.tp{display:grid;gap:10px;margin-top:10px;padding:14px;border:2px solid var(--ink);background:var(--bg)}.tp[hidden]{display:none}
+.tp label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;align-items:center;gap:8px;font-size:14px}
+.tp input[type=range]{width:100%;accent-color:var(--red)}.tp output{font-variant-numeric:tabular-nums;text-align:end}
+.tp .acts{display:flex;flex-wrap:wrap;gap:8px}.tp .acts button{min-height:40px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);cursor:pointer}
+.tp .acts .main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.tp textarea{width:100%;font:13px/1.4 monospace;min-height:44px;resize:vertical;background:var(--soft);color:var(--ink);border:1px solid var(--line);padding:6px}
 @media(min-width:821px){.shot{aspect-ratio:auto;height:min(62vh,560px)}}
 #shotImg img{width:100%;height:100%;object-fit:contain;display:block}
 #shotImg svg{width:92%;max-height:100%}
@@ -81,7 +90,18 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
    </div>
   </div>
   <div class="hgrid">
-   <div><figure class="shot" style="margin:0"><b id="shotName"></b><div id="shotImg"></div><figcaption id="shotCap"></figcaption></figure><div class="gal" id="gal" aria-label="תמונות נוספות"></div></div>
+   <div><figure class="shot" style="margin:0"><b id="shotName"></b><div id="shotImg"></div><figcaption id="shotCap"></figcaption></figure><div class="gal" id="gal" aria-label="תמונות נוספות"></div>
+    <div class="tune"><button type="button" id="tuneBtn" aria-expanded="false" aria-controls="tp">כוונון תמונה</button>
+     <div class="tp" id="tp" hidden>
+      <label>גובה המסגרת<input type="range" id="t_ph" min="240" max="800" step="10"><output id="o_ph"></output></label>
+      <label>זום<input type="range" id="t_pz" min="0.5" max="3" step="0.05"><output id="o_pz"></output></label>
+      <label>הזזה לצדדים<input type="range" id="t_px" min="-50" max="50" step="1"><output id="o_px"></output></label>
+      <label>הזזה למעלה/למטה<input type="range" id="t_py" min="-50" max="50" step="1"><output id="o_py"></output></label>
+      <label>צבע רקע<input type="color" id="t_pbg"><output id="o_pbg"></output></label>
+      <div class="acts"><button type="button" class="main" id="t_copy">העתיקי הגדרות</button><button type="button" id="t_reset">איפוס</button></div>
+      <textarea id="t_out" readonly aria-label="ההגדרות להעתקה"></textarea>
+      <div class="small">ההגדרות חלות על כל התמונות. אחרי ההעתקה, הדביקי אותן בצ'אט.</div>
+     </div></div></div>
    <div>
     <div class="search">
      <div class="q f">
@@ -423,6 +443,21 @@ q.addEventListener('keydown',e=>{
 });
 sg.addEventListener('pointerdown',e=>{const li=e.target.closest('[data-i]');if(li){e.preventDefault();pick(+li.dataset.i)}});
 q.addEventListener('blur',()=>setTimeout(()=>{if(!sg.hidden){closeSugg();q.value=model.name}},120));
+// Photo tuning panel: live CSS variables, remembered locally, copyable as text.
+const TDEF={ph:560,pz:1,px:0,py:0,pbg:'#ffffff'};
+let tune={...TDEF};try{Object.assign(tune,JSON.parse(localStorage.getItem('pc-tune')||'{}'))}catch(e){}
+const fig=document.querySelector('.shot');
+function applyTune(){
+ fig.style.setProperty('--ph',tune.ph+'px');fig.style.setProperty('--pz',tune.pz);fig.style.setProperty('--px',tune.px+'%');fig.style.setProperty('--py',tune.py+'%');fig.style.setProperty('--pbg',tune.pbg);
+ for(const k of Object.keys(TDEF)){$('t_'+k).value=tune[k];$('o_'+k).textContent=k==='pz'?Math.round(tune.pz*100)+'%':k==='ph'?tune.ph+'px':k==='pbg'?tune.pbg:tune[k]+'%'}
+ $('t_out').value=`הגדרות תמונה: גובה ${tune.ph}px, זום ${Math.round(tune.pz*100)}%, הזזה ${tune.px}% / ${tune.py}%, רקע ${tune.pbg}`;
+ try{localStorage.setItem('pc-tune',JSON.stringify(tune))}catch(e){}
+}
+$('tp').addEventListener('input',e=>{const k=e.target.id?.slice(2);if(k in TDEF){tune[k]=k==='pbg'?e.target.value:+e.target.value;applyTune()}});
+$('tuneBtn').addEventListener('click',()=>{const o=$('tp').hidden;$('tp').hidden=!o;$('tuneBtn').setAttribute('aria-expanded',String(o))});
+$('t_reset').addEventListener('click',()=>{tune={...TDEF};applyTune()});
+$('t_copy').addEventListener('click',async()=>{const t=$('t_out');t.select();try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}$('t_copy').textContent='הועתק';setTimeout(()=>$('t_copy').textContent='העתיקי הגדרות',1800)});
+applyTune();
 q.value=model.name;
 render();
 // Live data from /api/products (served by the Vercel function). Falls back to the snapshot.
