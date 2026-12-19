@@ -19,6 +19,10 @@ button,input,select{font:inherit;color:inherit}
 .small{font-size:13px;color:var(--grey)}
 h1,h2,h3{line-height:1.1;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* images always fit their box: absolutely placed so % heights resolve */
+.cat .im,.card .im,.gal .main,#sugg .th{position:relative}
+.cat .im img,.card .im img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain}
+.gal .main img{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain}
 </style>
 </head>
 <body>
