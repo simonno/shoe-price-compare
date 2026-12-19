@@ -292,10 +292,10 @@ function home(){
  return `<section class="hero"><h1>מוצאים איפה הכי משתלם לקנות</h1>
  <p>בוחרים מוצר ומידה, ואנחנו בודקים בכל החנויות את המלאי, המבצעים והמשלוח, ומראים את המחיר הסופי הכי זול.</p>
  <div class="stats"><span><b>${P.length}</b> מוצרים</span><span><b>${Object.keys(STORES).length}</b> חנויות</span><span><b>${multi}</b> מוצרים שנמכרים בכמה חנויות</span></div></section>
- ${(()=>{const d=deals().slice(0,4);return d.length?`<div class="dept"><h2>העסקאות הכי משתלמות${mysize?` במידה ${esc(mysize)}`:''}</h2><a class="small" href="#/deals">לכל ${deals().length} המבצעים</a></div><div class="grid">${d.map(dealCard).join('')}</div>`:''})()}
  <div class="dept"><h2>נעליים</h2><span class="small">VAGABOND</span></div>
  <div class="cats">${counts.map(({c,items})=>{const rep=items.find(p=>p.imgs[0]&&p.imgs[0].wh>.8)||items.find(p=>p.imgs[0])||items[0];
   return `<a class="cat" href="#/c/${c.id}"><div class="im">${img(rep,360)}</div><div class="lb"><b>${esc(c.name)}</b><span>${items.length===1?'מוצר אחד':items.length+' מוצרים'}</span></div></a>`}).join('')}</div>
+ ${(()=>{const d=deals().slice(0,4);return d.length?`<div class="dept"><h2>העסקאות הכי משתלמות${mysize?` במידה ${esc(mysize)}`:''}</h2><a class="small" href="#/deals">לכל ${deals().length} המבצעים</a></div><div class="grid">${d.map(dealCard).join('')}</div>`:''})()}
  <div class="dept"><h2>נמכרים בכמה חנויות</h2><a class="small" href="#/c/all">לכל המוצרים</a></div>
  <div class="grid">${P.filter(p=>nStores(p)>1).slice(0,8).map(card).join('')}</div>`;
 }
