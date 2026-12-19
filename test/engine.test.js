@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseShopifyProducts } from '../lib/adapters/shopify.js';
+import { parseProductPage } from '../lib/adapters/terminalx.js';
+import { parseAwinFeed } from '../lib/feeds/awin.js';
+import { matchOffers } from '../lib/match.js';
+import { rankOffers, finalPrice } from '../lib/pricing.js';
+import { parseRobots, isAllowed } from '../lib/http.js';
+import { STORES } from '../lib/stores.js';
+
+const v = (size, price, compare, available) => ({ option1: 'Brown', option2: String(size), price: String(price), compare_at_price: compare ? String(compare) : null, available });
+// Shapes follow the real products.json of both stores (Kelsey, article 2856110-04-089), 2026-12-19.
+const story = parseShopifyProducts('story', 'https://www.storyonline.co.il', [{
+  handle: '28561100408902', title: 'מגפיים גבוהים לנשים Kelsey',
+  variants: [36, 37, 38, 39, 40, 41].map(s => v(s, 899.9, null, s >= 38 && s <= 40)),
+}]);
+const chozen = parseShopifyProducts('chozen', 'https://www.chozen.co.il', [{
+  handle: '285611004089', title: 'KELSEY מגפיים', images: [{ src: 'https://cdn.example/kelsey.jpg' }],
+  variants: [36, 37, 38, 39, 40, 41].map(s => v(s, 720, 900, true)),
+}]);
+
+test('shopify parser reads article, sizes and sale price', () => {
+  assert.equal(story[0].article, '285611004089');
+  assert.deepEqual(story[0].sizes, { 36: false, 37: false, 38: true, 39: true, 40: true, 41: false });
+  assert.equal(chozen[0].price, 720);
+  assert.equal(chozen[0].listPrice, 900);
+  assert.equal(chozen[0].model, 'Kelsey');
+});
+
+test('same article in two stores becomes one product', () => {
+  const ps = matchOffers([...story, ...chozen]);
+  assert.equal(ps.length, 1);
+  assert.equal(ps[0].offers.length, 2);
+  assert.equal(ps[0].image, 'https://cdn.example/kelsey.jpg');
+});
+
+test('ranking: size 37 only at CHOZEN, size 39 cheapest at CHOZEN', () => {
+  const [p] = matchOffers([...story, ...chozen]);
+  const rates = { ILS: 1, USD: 3.25, EUR: 3.8 };
+  assert.deepEqual(rankOffers(p, '37', STORES, { rates }).map(r => r.store), ['chozen', 'chozen']);
+  const r39 = rankOffers(p, '39', STORES, { rates });
+  assert.equal(r39[0].store, 'chozen');
+  assert.equal(r39[0].totalIls, 720); // over 199 ILS: free shipping
+});
+
+test('import tax: VAT above $75, duty above $500, nothing below', () => {
+  const rates = { ILS: 1, USD: 3.25, GBP: 4.1 };
+  const abroad = { abroad: true, shipping: { fee: 10, freeOver: null }, club: null };
+  const cheap = finalPrice({ price: 50, listPrice: 50, currency: 'GBP' }, abroad, { rates });
+  assert.equal(cheap.vatIls, 0); // 205 ILS = $63
+  const mid = finalPrice({ price: 155, listPrice: 155, currency: 'GBP' }, abroad, { rates });
+  assert.equal(mid.dutyIls, 0);
+  assert.equal(mid.vatIls, Math.round((155 + 10) * 4.1 * 0.18 * 100) / 100);
+  const big = finalPrice({ price: 450, listPrice: 450, currency: 'GBP' }, abroad, { rates });
+  assert.ok(big.dutyIls > 0 && big.vatIls > 0);
+});
+
+test('awin feed rows are grouped into one offer per article with sizes', () => {
+  const csv = 'brand_name,product_name,mpn,colour,size,search_price,rrp_price,in_stock,aw_deep_link,currency\n' +
+    'Vagabond Shoemakers,Kelsey boots,5285611004089,Camel,38,149,155,1,https://x/1,GBP\n' +
+    'Vagabond Shoemakers,Kelsey boots,5285611004089,Camel,39,149,155,0,https://x/1,GBP\n' +
+    'Other,Boot,1,Black,38,10,10,1,https://x/2,GBP\n';
+  const [o, ...rest] = parseAwinFeed('asos', csv);
+  assert.equal(rest.length, 0);
+  assert.equal(o.article, '285611004089');
+  assert.deepEqual(o.sizes, { 38: true, 39: false });
+});
+
+test('terminal x JSON-LD product page', () => {
+  const ld = { '@type': 'ProductGroup', name: 'KELSEY מגפיים', sku: '285611004089', hasVariant: [
+    { size: '38', offers: { price: 583.92, availability: 'https://schema.org/InStock' } },
+    { size: '39', offers: { price: 583.92, availability: 'https://schema.org/OutOfStock' } }] };
+  const o = parseProductPage(`<script type="application/ld+json">${JSON.stringify(ld)}</script>`, 'https://www.terminalx.com/x.html');
+  assert.equal(o.article, '285611004089');
+  assert.deepEqual(o.sizes, { 38: true, 39: false });
+});
+
+test('robots.txt: Terminal X search is off limits, brand pages are fine', () => {
+  const rules = parseRobots('User-agent: *\nDisallow: /catalogsearch/\nDisallow: /checkout/\n');
+  assert.equal(isAllowed(rules, '/catalogsearch/result/?q=vagabond'), false);
+  assert.equal(isAllowed(rules, '/brands/vagabond'), true);
+});

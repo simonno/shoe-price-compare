@@ -1,0 +1,10 @@
+{
+  "name": "shoe-price-compare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "collect:all": "node lib/run.js",
+    "test": "node --test test/*.test.js"
+  }
+}

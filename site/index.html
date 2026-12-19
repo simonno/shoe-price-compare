@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>השוואת מחיר סופי</title>
+<meta name="description" content="השוואת מחיר סופי לנעליים בין חנויות: מלאי לפי מידה, מבצעים, משלוח ומיסים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--ok:light-dark(#0b0b0b,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:900;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}
+.small{font-size:13px;color:var(--grey)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:10px solid var(--ink)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.sample{display:inline-block;background:var(--soft);padding:2px 10px;font-size:13px;margin-top:10px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 40px;align-items:start;margin-top:24px}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.shot{background:var(--soft);aspect-ratio:5/3;display:grid;place-items:center;position:relative;overflow:hidden}
+.shot svg{width:92%;height:auto}
+.shot figcaption{position:absolute;inset-inline-start:14px;bottom:10px;font-size:13px;color:var(--grey)}
+.shot b{position:absolute;inset-inline-start:14px;top:12px;font-size:20px;font-weight:800}
+.search{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.search .q{grid-column:1/-1;position:relative}
+.qbox{display:flex;align-items:center;border:2px solid var(--ink);height:56px;background:var(--bg)}
+.qbox .th{width:64px;height:100%;background:var(--soft);display:grid;place-items:center;flex:none;border-inline-end:2px solid var(--ink)}
+.qbox .th svg{width:56px}
+.qbox input{border:0;height:100%;flex:1;padding:0 14px;background:transparent;outline:none}
+.qbox:focus-within{outline:3px solid var(--red);outline-offset:2px}
+#sugg{position:absolute;z-index:5;inset-inline:0;top:100%;margin:0;padding:0;list-style:none;background:var(--bg);border:2px solid var(--ink);border-top:0;max-height:360px;overflow-y:auto}
+#sugg[hidden]{display:none}
+#sugg li{display:flex;gap:12px;align-items:center;padding:8px 10px;cursor:pointer;min-height:64px}
+#sugg li[aria-selected=true],#sugg li:hover{background:var(--soft)}
+#sugg li .th{width:72px;height:48px;background:var(--soft);display:grid;place-items:center;flex:none}
+#sugg li .th svg{width:68px}
+#sugg li small{display:block;color:var(--grey);font-size:13px}
+#sugg li strong{color:var(--red);margin-inline-start:auto;white-space:nowrap;font-size:15px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
+.f input,.f select{height:52px;border:2px solid var(--ink);background:var(--bg);padding:0 14px;border-radius:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sizes button{width:52px;height:48px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;position:relative}
+.sizes button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.sizes button.none{color:var(--grey);border-color:var(--line);text-decoration:line-through}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>איפה הכי זול לקנות?</h1>
+    <p style="margin:8px 0 0;max-width:60ch">בוחרים דגם ומידה, והמחשבון מחפש בכל החנויות: מלאי, מבצעים, משלוח, מיסי יבוא ומועדונים, ומחשב את המחיר שבאמת תשלמו.</p>
+    <div class="chips" id="mode" aria-label="מקור הנתונים"></div>
+    <span class="sample" id="sampleNote"></span>
+   </div>
+  </div>
+  <div class="hgrid">
+   <figure class="shot" style="margin:0"><b id="shotName"></b><div id="shotImg"></div><figcaption id="shotCap"></figcaption></figure>
+   <div>
+    <div class="search">
+     <div class="q f">
+      <label for="q" style="font-size:14px;font-weight:700">חיפוש דגם</label>
+      <div class="qbox"><span class="th" id="qThumb" aria-hidden="true"></span>
+       <input id="q" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" placeholder="הקלידו שם דגם, למשל Kelsey" autocomplete="off"></div>
+      <ul id="sugg" role="listbox" hidden></ul>
+     </div>
+     <label class="f">צבע
+      <select id="color"></select>
+     </label>
+     <label class="f">מידה (EU)
+      <select id="sizeSel"></select>
+     </label>
+    </div>
+    <div class="chips" id="models" aria-label="דגמים"></div>
+    <div class="small" style="margin-top:14px">זמינות המידה בכל החנויות יחד:</div>
+    <div class="sizes" id="sizes"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.win{background:var(--ink);color:var(--bg)}
+.wingrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+@media(max-width:800px){.wingrid{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(56px,10vw,120px);font-weight:900;line-height:.95;letter-spacing:-.02em}
+.win .lab{font-size:15px;opacity:.75}
+.win .store{font-size:clamp(24px,3vw,34px);font-weight:800;margin-top:6px}
+.save{display:inline-block;background:var(--red);color:#fff;font-weight:800;padding:4px 12px;margin-top:12px}
+.alt{border-top:2px solid currentColor;padding-top:14px}
+.alt b{font-size:28px;font-weight:900}
+</style>
+<section class="band win" aria-live="polite">
+ <div class="wrap wingrid">
+  <div>
+   <div class="lab" id="winLab"></div>
+   <div class="big" id="winPrice"></div>
+   <div class="store" id="winStore"></div>
+   <div id="winSave"></div>
+  </div>
+  <div class="alt" id="winAlt"></div>
+ </div>
+</section>
+
+<style>
+.res h2{margin-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--grey);margin:8px 0 18px}
+.legend i{display:inline-block;width:12px;height:12px;margin-inline-end:6px;vertical-align:-1px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,.9fr) minmax(0,.9fr);gap:12px 20px;padding:18px 0;border-top:2px solid var(--ink);align-items:center}
+.row:last-child{border-bottom:2px solid var(--ink)}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .bars{grid-column:1/-1;order:3}}
+.sname{font-weight:800;font-size:19px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border:1px solid var(--grey);margin:4px 0 0 4px;color:var(--grey)}
+.tag.promo{border-color:var(--red);color:var(--red)}
+.tag.out{background:var(--soft);border-color:var(--soft)}
+.bar{display:flex;height:22px;background:var(--soft)}
+.bar span{display:block;height:100%}
+.p0{background:var(--ink)}.p1{background:#8a8a8a}.p2{background:var(--red)}.p3{background:repeating-linear-gradient(-45deg,var(--red) 0 4px,transparent 4px 8px)}
+.det{font-size:13px;color:var(--grey);margin-top:6px;line-height:1.5}
+.price{font-size:26px;font-weight:900;line-height:1}
+.price.best{color:var(--red)}
+.plab{font-size:13px;color:var(--grey);display:block;margin-bottom:4px}
+.row.dim{opacity:.45}
+.row .na{font-size:14px;color:var(--grey)}
+</style>
+<section class="band res">
+ <div class="wrap">
+  <h2 id="resTitle">פירוט לפי חנות</h2>
+  <div class="legend">
+   <span><i class="p0"></i>מחיר אחרי הנחות</span><span><i class="p1"></i>משלוח</span><span><i class="p2"></i>מע"מ ומכס</span><span><i class="p3"></i>דמי הצטרפות למועדון</span>
+  </div>
+  <div id="rows"></div>
+ </div>
+</section>
+
+<style>
+.set{background:var(--soft)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin-top:20px}
+.sgrid h3{margin:0 0 10px;font-size:18px;font-weight:800}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-bottom:8px;font-size:15px}
+.num input{height:44px;border:2px solid var(--ink);background:var(--bg);padding:0 10px;width:100%}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+</style>
+<section class="band set">
+ <div class="wrap">
+  <h2>ההגדרות שלכם</h2>
+  <p style="margin:6px 0 0;max-width:65ch">המחשבון מניח שאתם לא חברים באף מועדון. סמנו מועדונים שאתם כבר חברים בהם, וההטבות שלהם ייכנסו לחישוב בלי דמי הצטרפות.</p>
+  <div class="sgrid">
+   <div><h3>אני כבר חבר/ה ב…</h3><div id="clubs"></div></div>
+   <div>
+    <h3>מיסים ביבוא אישי</h3>
+    <div class="num"><label for="thr">פטור ממע"מ עד ($)</label><input id="thr" type="number" step="1" value="75"></div>
+    <div class="num"><label for="vat">מע"מ (%)</label><input id="vat" type="number" step="0.5" value="18"></div>
+    <div class="num"><label for="dutyThr">מכס מעל ($)</label><input id="dutyThr" type="number" step="1" value="500"></div>
+    <div class="num"><label for="duty">מכס על הנעלה (%)</label><input id="duty" type="number" step="0.5" value="12"></div>
+    <div class="small">ברירת המחדל לפי רשות המסים (נכון לנובמבר 2026): עד 75$ פטור, 75–500$ מע"מ בלבד. שיעור המכס כאן הוא הערכה לבדיקה.</div>
+   </div>
+   <div>
+    <h3>שערי מטבע</h3>
+    <div class="num"><label for="usd">דולר (₪)</label><input id="usd" type="number" step="0.01" value="3.25"></div>
+    <div class="num"><label for="eur">יורו (₪)</label><input id="eur" type="number" step="0.01" value="3.80"></div>
+    <div class="small">שערי דוגמה. בגרסה אמיתית הם יתעדכנו כל יום משער בנק ישראל.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px;margin-top:18px}
+.how div{border-top:6px solid var(--ink);padding-top:12px}
+.how b{display:block;font-size:18px;margin-bottom:4px}
+.how p{margin:0;font-size:15px}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>איך זה יעבוד עם נתונים אמיתיים</h2>
+  <div class="how">
+   <div><b>איסוף מוצרים</b><p>פיד מוצרים מכל חנות (דרך תוכניות שותפים) או סורק לדפי המוצר, פעם בכמה שעות: מחיר, צבעים ומלאי לפי מידה.</p></div>
+   <div><b>התאמת דגמים</b><p>זיהוי שאותו דגם ואותו צבע מופיעים בשמות שונים בכל חנות, לפי מק"ט היצרן, ברקוד ושם.</p></div>
+   <div><b>חוקי חנות</b><p>טבלה לכל חנות: דמי משלוח, סף למשלוח חינם, מועדון ומבצעים פעילים. מתעדכנת אוטומטית ובבדיקה ידנית.</p></div>
+   <div><b>מחשבון</b><p>המנוע שרואים כאן: מבצע, מועדון, משלוח, מע"מ ומכס, מטבע. הכי זול עולה ראשון.</p></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const STORES=[
+ {id:'story',name:'סטורי',cur:'ILS',abroad:false,ship:29.9,freeOver:299,club:{name:'מועדון סטורי',cost:0,pct:10,freeShip:false},promo:{label:'10% בקנייה ראשונה באתר',pct:10}},
+ {id:'tx',name:'טרמינל X',cur:'ILS',abroad:false,ship:19.9,freeOver:199,club:null,promo:{label:'20% על הנעלה נבחרת',pct:20,only:['cosmo','zoe']}},
+ {id:'chozen',name:'CHOZEN',cur:'ILS',abroad:false,ship:30,freeOver:400,club:{name:'מועדון CHOZEN',cost:50,pct:15,freeShip:true},promo:null},
+ {id:'vag',name:'Vagabond, אתר רשמי',cur:'EUR',abroad:true,ship:15,freeOver:150,club:null,promo:null},
+ {id:'asos',name:'ASOS',cur:'USD',abroad:true,ship:12,freeOver:null,club:{name:'ASOS Premier',cost:69,pct:0,freeShip:true},promo:{label:'15% קוד הנחה לחורף',pct:15},note:'מ-6.1.2027 תשלום בשקלים בלבד למשלוח לישראל'}
+];
+const MODELS=[
+ {id:'cosmo',name:'Cosmo 2.0',colors:['שחור','לבן'],p:{story:649,tx:629,chozen:659,vag:149,asos:185}},
+ {id:'zoe',name:'Zoe Platform',colors:['לבן','שחור','בז\''],p:{story:599,tx:599,chozen:579,vag:139,asos:165}},
+ {id:'shirley',name:'Shirley',colors:['שחור'],p:{story:749,tx:null,chozen:729,vag:169,asos:210}},
+ {id:'paul',name:'Paul 2.0',colors:['חום','שחור'],p:{story:799,tx:769,chozen:null,vag:179,asos:225}},
+ {id:'teddie',name:'Teddie',colors:['שחור','חום'],p:{story:549,tx:529,chozen:549,vag:129,asos:150}}
+];
+// Real snapshot read from the stores' Shopify feeds on 19.12.2026. sizes: one char per size 36..41, 1 = in stock.
+const REAL_STORES=[
+ {id:'story',name:'סטורי',cur:'ILS',abroad:false,ship:29.9,freeOver:249,club:null,promo:null,url:'https://www.storyonline.co.il/products/'},
+ {id:'chozen',name:'CHOZEN',cur:'ILS',abroad:false,ship:29,freeOver:199,club:null,promo:null,url:'https://www.chozen.co.il/products/'},
+ {id:'tx',name:'טרמינל X',off:'עדיין לא מחובר: דף המותג נקרא, ומלאי לפי מידה דורש סריקה של דפי המוצר'},
+ {id:'asos',name:'ASOS',off:'עדיין לא מחובר: ממתין לפיד שותפים (Awin)'},
+ {id:'vag',name:'Vagabond, אתר רשמי',off:'עדיין לא מחובר: האתר חוסם גישה אוטומטית, נדרש פיד או הסכם'}
+];
+const REAL_MODELS=[
+ {id:'kelsey-089',name:'Kelsey מגף גבוה · 2856110-04-089',colors:['חום / קאמל'],p:{story:{price:899.9,list:899.9,sizes:'001110',h:'28561100408902'},chozen:{price:720,list:900,sizes:'111111',h:'285611004089'}}},
+ {id:'kelsey-012',name:'Kelsey · 2856210-14-012',colors:['בז\''],p:{story:{price:559.93,list:799.9,sizes:'111111',h:'285621014012195'},chozen:{price:624,list:780,sizes:'111111',h:'285621014012'}}},
+ {id:'ilona-120',name:'Ilona מגף · 2856232-10-120',colors:['שחור'],p:{story:{price:799.9,list:799.9,sizes:'011100',h:'28562321012001'},chozen:{price:640,list:800,sizes:'101101',h:'285623210120'}}}
+];
+const DEMO_STORES=STORES.slice(),DEMO_MODELS=MODELS.slice();
+// Original illustrations (side view, toe to the left). In the live site the store's own photo replaces them.
+const KIND={cosmo:'loafer',zoe:'platform',shirley:'maryjane',paul:'sneaker',teddie:'boot','kelsey-089':'tall','kelsey-012':'boot','ilona-120':'heelboot'};
+const HUE={'שחור':'#1d1d1f','לבן':'#efece6','בז\'':'#d4bd98','חום':'#6a4127','חום / קאמל':'#a3652f'};
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f))));return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')};
+function shoe(kind,colorName,uid){
+ const c=hueOf(colorName),d=shade(c,-.35),l=shade(c,.35),sole=colorName==='לבן'||kind==='sneaker'||kind==='platform'?'#f7f6f2':'#2a2622',solD=shade(sole,-.25);
+ const g=`g${uid}`;
+ const S={
+  sneaker:{up:'M48 186 C46 150 96 140 138 132 L222 104 C256 94 300 92 326 106 C344 116 350 150 350 186 Z',sole:'M40 184 H356 Q362 184 360 198 Q358 210 344 210 H56 Q38 210 38 198 Z',x:'<path d="M150 128 L230 104 M162 140 L240 114 M174 152 L250 124" stroke="'+l+'" stroke-width="5" stroke-linecap="round"/><path d="M300 100 C318 104 330 120 332 150" stroke="'+d+'" stroke-width="8" fill="none"/>'},
+  platform:{up:'M50 176 C48 142 98 132 140 124 L222 98 C256 88 300 86 326 100 C344 110 350 142 350 176 Z',sole:'M40 172 H356 Q364 174 362 194 Q360 218 342 218 H58 Q38 218 38 196 Z',x:'<path d="M150 120 L230 96 M162 132 L240 106 M174 144 L250 116" stroke="'+l+'" stroke-width="5" stroke-linecap="round"/><path d="M40 196 H362" stroke="'+solD+'" stroke-width="3"/>'},
+  loafer:{up:'M46 180 C46 150 110 140 176 136 L318 128 C340 128 350 150 350 180 Z',sole:'M38 178 H356 Q362 180 360 196 Q358 212 340 212 H56 Q36 212 36 196 Z',x:'<path d="M120 142 C150 156 190 156 214 140" stroke="'+d+'" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M36 198 H360" stroke="'+solD+'" stroke-width="3"/>'},
+  boot:{up:'M46 182 C46 150 110 142 168 136 L236 122 L240 46 Q290 38 334 46 L346 182 Z',sole:'M38 180 H354 Q360 182 358 196 Q356 210 338 210 H56 Q36 210 36 196 Z',x:'<path d="M300 50 L306 168" stroke="'+d+'" stroke-width="6"/><path d="M244 60 Q290 52 330 60" stroke="'+l+'" stroke-width="4" fill="none"/>'},
+  tall:{up:'M46 186 C46 154 110 146 168 140 L236 126 L232 8 Q286 0 334 8 L346 186 Z',sole:'M38 184 H354 Q360 186 358 200 Q356 214 338 214 H56 Q36 214 36 200 Z',x:'<path d="M238 24 Q286 16 330 24" stroke="'+l+'" stroke-width="4" fill="none"/><path d="M306 30 L312 172" stroke="'+d+'" stroke-width="5"/>'},
+  heelboot:{up:'M30 178 C60 160 120 150 176 140 L232 120 L236 50 Q286 42 330 50 L338 170 Z',sole:'M28 178 C90 170 180 168 250 172 L340 168 L340 180 L250 186 C180 186 90 186 28 184 Z M300 176 L334 176 L330 216 L310 216 Z',x:'<path d="M240 64 Q286 56 326 64" stroke="'+l+'" stroke-width="4" fill="none"/>'},
+  maryjane:{up:'M40 182 C50 152 120 142 180 140 L310 132 C334 134 344 156 344 182 Z',sole:'M34 180 H350 L350 190 H300 L300 214 L282 214 L276 190 H40 Q30 190 34 180 Z',x:'<path d="M190 140 C200 120 250 116 262 134" stroke="'+d+'" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="258" cy="134" r="5" fill="'+l+'"/>'}
+ }[kind]||null;
+ if(!S)return '';
+ const vb={tall:'14 0 362 236',boot:'14 30 362 200',heelboot:'14 30 362 200'}[kind]||'24 70 352 160';
+ return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="איור של הדגם"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l}"/><stop offset="1" stop-color="${c}"/></linearGradient><clipPath id="c${g}"><path d="${S.up}"/></clipPath></defs>
+ <ellipse cx="200" cy="222" rx="170" ry="10" fill="#000" opacity=".12"/>
+ <path d="${S.up}" fill="url(#${g})"/>
+ <rect x="0" y="150" width="400" height="90" fill="${d}" opacity=".35" clip-path="url(#c${g})"/>
+ <path d="${S.up}" fill="none" stroke="${d}" stroke-width="2"/>
+ ${S.x}<path d="${S.sole}" fill="${sole}" stroke="${solD}" stroke-width="2"/></svg>`;
+}
+const EN={black:'#1d1d1f',brown:'#6a4127',chocolate:'#4a2c1c',cocoa:'#4a2c1c',camel:'#a3652f',cognac:'#a3652f',tan:'#b07a45',beige:'#d4bd98',sand:'#d4bd98',white:'#efece6',off:'#efece6',grey:'#8a8a8a',gray:'#8a8a8a',burgundy:'#5e1a24',bordo:'#5e1a24',red:'#a8202a',taupe:'#8b7b6b'};
+const hueOf=n=>HUE[n]||Object.entries(EN).find(([k])=>String(n||'').toLowerCase().includes(k))?.[1]||'#555';
+const kindOf=t=>{t=String(t||'');return /גבוה|knee|tall/i.test(t)?'tall':/עקב|heel/i.test(t)?'heelboot':/מגפ|boot/i.test(t)?'boot':/מוקס|loafer|moccasin/i.test(t)?'loafer':/סניק|sneaker|trainer/i.test(t)?'sneaker':'maryjane'};
+let uidN=0;const pic=(m,col)=>shoe(KIND[m.id]||m.k,col,++uidN);
+// Lowest final price (as a guest, shipping and tax included) across stores, for the search list.
+const fromPrice=m=>{const keep=model;model=m;let best=Infinity;for(const st of STORES){if(m.p[st.id]==null||st.off)continue;const v=calc(st,!!owned[st.id],false).total;if(v<best)best=v}model=keep;return best<Infinity?best:null};
+let real=false,liveAt=null;
+const SIZES=[36,37,38,39,40,41,42,43,44,45];
+const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// deterministic sample stock
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
+const inStock=(st,m,col,sz)=>{const o=m.p[st.id];if(o==null||st.off)return false;if(typeof o==='object')return o.sizes[sz-36]==='1';return hash(st.id+m.id+col+sz)%10>2};
+const sizes=()=>real?SIZES.slice(0,6):SIZES;
+
+let model=MODELS[0],color=model.colors[0],size=39,owned={};
+try{owned=JSON.parse(localStorage.getItem('pc-owned')||'{}')}catch(e){}
+
+const rate=c=>c==='USD'?+$('usd').value:c==='EUR'?+$('eur').value:1;
+
+function calc(st,member,joining){
+ const r=rate(st.cur),o=model.p[st.id],obj=typeof o==='object';
+ const base=obj?o.list:o;
+ let item=obj?o.price:base,pr=obj?Math.round((1-o.price/o.list)*100):0,cl=0;
+ if(!obj){if(st.promo&&(!st.promo.only||st.promo.only.includes(model.id)))pr=st.promo.pct;item*=1-pr/100}
+ if(member&&st.club)cl=st.club.pct,item*=1-cl/100;
+ let ship=(member&&st.club?.freeShip)||(st.freeOver!=null&&item>=st.freeOver)?0:st.ship;
+ const itemIls=item*r,shipIls=ship*r,usdVal=itemIls/(+$('usd').value);
+ let tax=0;
+ if(st.abroad&&usdVal>+$('thr').value){
+  let dut=usdVal>+$('dutyThr').value?(itemIls+shipIls)*(+$('duty').value)/100:0;
+  tax=dut+(itemIls+shipIls+dut)*(+$('vat').value)/100;
+ }
+ const join=joining?st.club.cost:0;
+ return {base:base*r,item:itemIls,ship:shipIls,tax,join,total:itemIls+shipIls+tax+join,pr,cl,usdVal};
+}
+
+function render(){
+ $('shotName').textContent=model.name;
+ $('shotImg').innerHTML=pic(model,color);
+ $('shotCap').textContent='איור של סוג הנעל';
+ $('qThumb').innerHTML=pic(model,color);
+ $('models').innerHTML=MODELS.map(m=>`<button type="button" aria-pressed="${m===model}" data-m="${m.id}">${esc(m.name)}</button>`).join('');
+ $('color').innerHTML=model.colors.map(c=>`<option${c===color?' selected':''}>${esc(c)}</option>`).join('');
+ $('mode').innerHTML=[['demo','נתוני דוגמה'],['real',liveAt?'נתונים חיים':'תמונת מצב אמיתית, 19.12']].map(([k,l])=>`<button type="button" aria-pressed="${(k==='real')===real}" data-mode="${k}">${l}</button>`).join('');
+ $('sampleNote').textContent=real?(liveAt?`נתונים חיים מסטורי ו-CHOZEN, עודכנו ${liveAt}. ${REAL_MODELS.length} דגמים שנמכרים בשתי החנויות. דמי המשלוח בסטורי מתחת ל-249 ₪ עוד לא אומתו.`:'תמונת מצב מ-19.12.2026 מסטורי ו-CHOZEN. המחירים והמלאי משתנים, ודמי המשלוח בסטורי מתחת ל-249 ₪ עוד לא אומתו.'):'כל המחירים, המלאי והמבצעים כאן הם נתוני דוגמה לאב-טיפוס';
+ $('sizeSel').innerHTML=sizes().map(s=>`<option${s===size?' selected':''}>${s}</option>`).join('');
+ $('sizes').innerHTML=sizes().map(s=>{const n=STORES.filter(st=>inStock(st,model,color,s)).length;return `<button type="button" aria-pressed="${s===size}" class="${n?'':'none'}" data-s="${s}" title="${n} חנויות">${s}</button>`}).join('');
+ $('clubs').innerHTML=STORES.filter(s=>s.club).map(s=>`<label class="chk"><input type="checkbox" id="own-${s.id}" data-c="${s.id}"${owned[s.id]?' checked':''}>${esc(s.club.name)}</label>`).join('');
+
+ const offers=[];
+ const rows=STORES.map(st=>{
+  if(st.off)return {st,na:st.off};
+  if(model.p[st.id]==null)return {st,na:'הדגם לא נמכר בחנות הזו'};
+  if(!inStock(st,model,color,size))return {st,na:`מידה ${size} אזלה במלאי`};
+  const isMem=!!owned[st.id];
+  const a=calc(st,isMem,false);
+  const b=st.club&&!isMem?calc(st,true,true):null;
+  offers.push({st,v:a,mode:isMem?'כחבר/ת מועדון':'בלי מועדון'});
+  if(b)offers.push({st,v:b,mode:'עם הצטרפות ל'+st.club.name});
+  return {st,a,b,isMem};
+ });
+ offers.sort((x,y)=>x.v.total-y.v.total);
+ const best=offers[0],max=Math.max(...offers.map(o=>o.v.total),1);
+
+ $('resTitle').textContent=`${model.name} · ${color} · מידה ${size}`;
+ if(best){
+  $('winLab').textContent='המחיר הסופי הזול ביותר';
+  $('winPrice').textContent=fmt(best.v.total);
+  $('winStore').textContent=`${best.st.name}, ${best.mode}`;
+  const worst=offers[offers.length-1].v.total;
+  $('winSave').innerHTML=worst-best.v.total>1?`<span class="save">חיסכון של ${fmt(worst-best.v.total)} לעומת ההצעה היקרה</span>`:'';
+  const sec=offers.find(o=>o.st!==best.st);
+  $('winAlt').innerHTML=sec?`<div class="lab">הבא בתור</div><b>${fmt(sec.v.total)}</b><div>${esc(sec.st.name)}, ${esc(sec.mode)}</div><div class="lab" style="margin-top:10px">${offers.length} הצעות ב-${new Set(offers.map(o=>o.st)).size} חנויות עם המידה במלאי</div>`:'';
+ }else{
+  $('winLab').textContent='אין מלאי';$('winPrice').textContent='—';
+  $('winStore').textContent=`מידה ${size} לא זמינה באף חנות. נסו מידה אחרת או צבע אחר.`;$('winSave').innerHTML='';$('winAlt').innerHTML='';
+ }
+
+ const bar=v=>`<div class="bar" role="img" aria-label="${fmt(v.total)}"><span class="p0" style="width:${v.item/max*100}%"></span><span class="p1" style="width:${v.ship/max*100}%"></span><span class="p2" style="width:${v.tax/max*100}%"></span><span class="p3" style="width:${v.join/max*100}%"></span></div>`;
+ const det=(st,v)=>{const p=[`מחיר מחירון ${fmt(v.base)}`];
+  if(v.pr)p.push(real?`הנחה באתר ‎-${v.pr}%`:`מבצע ‎-${v.pr}%`);if(v.cl)p.push(`מועדון ‎-${v.cl}%`);
+  p.push(v.ship?`משלוח ${fmt(v.ship)}`:'משלוח חינם');
+  if(st.abroad)p.push(v.tax?`מע"מ/מכס ${fmt(v.tax)} (ערך ${Math.round(v.usdVal)}$)`:`פטור ממסים (ערך ${Math.round(v.usdVal)}$)`);
+  if(v.join)p.push(`הצטרפות ${fmt(v.join)}`);
+  return p.join(' · ')};
+ rows.sort((x,y)=>(x.na?1e9:Math.min(x.a.total,x.b?.total??1e9))-(y.na?1e9:Math.min(y.a.total,y.b?.total??1e9)));
+ $('rows').innerHTML=rows.map(r=>{const st=r.st;
+  if(r.na)return `<div class="row dim"><div><div class="sname">${esc(st.name)}</div><span class="tag out">${esc(r.na)}</span></div><div class="na">—</div><div></div><div></div></div>`;
+  const o=model.p[st.id],link=st.url&&(o.u||o.h)?`<a class="tag" href="${esc(o.u||st.url+o.h)}" target="_blank" rel="noopener">לדף המוצר</a>`:'';
+  const tags=link+[st.abroad?'משלוח מחו"ל':'חנות ישראלית',st.freeOver!=null?`משלוח חינם מעל ${st.cur==='ILS'?'₪':st.cur==='EUR'?'€':'$'}${st.freeOver}`:null].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')
+   +(st.promo&&(!st.promo.only||st.promo.only.includes(model.id))?`<span class="tag promo">${esc(st.promo.label)}</span>`:'')
+   +(st.note?`<span class="tag">${esc(st.note)}</span>`:'');
+  if(r.na)return `<div class="row dim"><div><div class="sname">${esc(st.name)}</div><span class="tag out">${esc(r.na)}</span></div><div class="na">—</div><div></div><div></div></div>`;
+  const ia=best&&best.st===st&&best.v===r.a,ib=best&&r.b&&best.v===r.b;
+  return `<div class="row"><div><div class="sname">${esc(st.name)}</div><span class="tag">במלאי · מידה ${size}</span>${tags}</div>
+   <div class="bars">${bar(r.a)}<div class="det">${esc(det(st,r.a))}</div>${r.b?`<div style="margin-top:10px">${bar(r.b)}</div><div class="det">עם ${esc(st.club.name)}: ${esc(det(st,r.b))}</div>`:''}</div>
+   <div><span class="plab">${r.isMem?'כחבר/ת מועדון':'בלי מועדון'}</span><span class="price${ia?' best':''}">${fmt(r.a.total)}</span></div>
+   <div>${r.b?`<span class="plab">עם הצטרפות</span><span class="price${ib?' best':''}">${fmt(r.b.total)}</span>`:`<span class="plab">${st.club?'':'אין מועדון'}</span>`}</div></div>`}).join('');
+}
+
+function setMode(isReal){real=isReal;STORES.splice(0,STORES.length,...(real?REAL_STORES:DEMO_STORES));MODELS.splice(0,MODELS.length,...(real?REAL_MODELS:DEMO_MODELS));model=MODELS[0];color=model.colors[0];if(!sizes().includes(size))size=39;$('q').value=model.name;render()}
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-m]'),s=e.target.closest('[data-s]');
+ if(m){model=MODELS.find(x=>x.id===m.dataset.m);if(!model.colors.includes(color))color=model.colors[0];$('q').value=model.name;render()}
+ if(s){size=+s.dataset.s;render()}
+ const md=e.target.closest('[data-mode]');
+ if(md)setMode(md.dataset.mode==='real');
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='color')color=t.value;
+ if(t.id==='sizeSel')size=+t.value;
+ if(t.dataset.c){owned[t.dataset.c]=t.checked;try{localStorage.setItem('pc-owned',JSON.stringify(owned))}catch(err){}}
+ render();
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q')suggest(e.target.value);
+ if(['thr','vat','dutyThr','duty','usd','eur'].includes(e.target.id))render();
+});
+// Search combobox with thumbnails
+let hits=[],act=-1;
+const q=$('q'),sg=$('sugg');
+function suggest(v){
+ const t=v.trim().toLowerCase();
+ hits=[];
+ for(const m of MODELS)for(const c of m.colors){if(!t||(m.name+' '+c).toLowerCase().includes(t))hits.push({m,c})}
+ act=hits.length?0:-1;
+ sg.innerHTML=hits.length?hits.map((h,i)=>{const p=fromPrice(h.m);return `<li role="option" id="op${i}" data-i="${i}" aria-selected="${i===act}"><span class="th">${pic(h.m,h.c)}</span><span>${esc(h.m.name)}<small>${esc(h.c)}</small></span>${p?`<strong>החל מ-${fmt(p)}</strong>`:''}</li>`}).join(''):'<li aria-disabled="true">לא נמצא דגם. נסו שם אחר</li>';
+ sg.hidden=false;q.setAttribute('aria-expanded','true');
+ q.setAttribute('aria-activedescendant',act>=0?'op'+act:'');
+}
+function closeSugg(){sg.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')}
+function pick(i){const h=hits[i];if(!h)return;model=h.m;color=h.c;q.value=h.m.name;closeSugg();render()}
+q.addEventListener('focus',()=>{q.select();suggest('')});
+q.addEventListener('keydown',e=>{
+ if(sg.hidden&&e.key==='ArrowDown'){suggest(q.value);return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!hits.length)return;act=(act+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;
+  [...sg.children].forEach((li,i)=>li.setAttribute('aria-selected',i===act));sg.children[act]?.scrollIntoView({block:'nearest'});q.setAttribute('aria-activedescendant','op'+act)}
+ else if(e.key==='Enter'){e.preventDefault();pick(act)}
+ else if(e.key==='Escape'){closeSugg();q.value=model.name}
+});
+sg.addEventListener('pointerdown',e=>{const li=e.target.closest('[data-i]');if(li){e.preventDefault();pick(+li.dataset.i)}});
+q.addEventListener('blur',()=>setTimeout(()=>{if(!sg.hidden){closeSugg();q.value=model.name}},120));
+q.value=model.name;
+render();
+// Live data from /api/products (served by the Vercel function). Falls back to the snapshot.
+fetch('data/products.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+ if(!d||!d.products?.length)return;
+ const ms=d.products.map(p=>{const o={};for(const x of p.offers){if(!['story','chozen'].includes(x.store))continue;
+   o[x.store]={price:x.price,list:x.listPrice,sizes:[36,37,38,39,40,41].map(s=>x.sizes[s]?'1':'0').join(''),u:x.url}}
+  const a=p.article,art=`${a.slice(0,7)}-${a.slice(7,9)}-${a.slice(9)}`;
+  return {id:'a'+a,name:`${p.model||'Vagabond'} · ${art}`,colors:[p.color||'—'],k:kindOf(p.offers.map(x=>x.title).join(' ')),p:o}})
+  .filter(m=>m.p.story&&m.p.chozen).sort((x,y)=>x.name.localeCompare(y.name));
+ if(!ms.length)return;
+ REAL_MODELS.splice(0,REAL_MODELS.length,...ms);
+ liveAt=new Date(d.collectedAt).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'});
+ setMode(true);
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>
