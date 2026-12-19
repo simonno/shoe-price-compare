@@ -237,7 +237,12 @@ function build(d){
   const offers=p.offers.filter(o=>STORES[o.store]);
   if(!offers.length)return null;
   const text=offers.map(o=>[o.title,o.productType].join(' ')).join(' ');
-  const cat=CATS.find(c=>c.re.test(text));
+  let cat=CATS.find(c=>c.re.test(text));
+  // Men: one boots category, and no heels / ballet-flats categories
+  if((p.audience||'u')==='m'){
+   if(['tall-boots','ankle-boots'].includes(cat.id)||(['heels','flats'].includes(cat.id)&&/מגפ|boot|chelsea|צ'לסי/i.test(text)))cat=CATS.find(c=>c.id==='boots');
+   else if(['heels','flats'].includes(cat.id))cat=CATS.find(c=>c.id==='loafers');
+  }
   const colorRaw=[p.color,...offers.map(o=>o.color),text].filter(Boolean).join(' ');
   const col=COLORS.find(c=>c[2].test(colorRaw))||[p.color||'',''];
   const imgs=[];
