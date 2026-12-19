@@ -128,3 +128,13 @@ test('importer code in the URL matches across stores (Story adds a suffix) and k
   assert.ok(both);
   assert.deepEqual(both.offers.map(o => o.store).sort(), ['chozen', 'story']);
 });
+
+test('suffix trimming only at Story: two Zaxy colors stay apart', () => {
+  const v = { option1: '38', price: '90', available: true };
+  const ch = parseShopifyProducts('chozen', 'https://www.chozen.co.il', [{ vendor: 'ZAXY', handle: '2019069bg406', title: 'זאקסי סנדלים', variants: [v] }]);
+  const st = parseShopifyProducts('story', 'https://www.storyonline.co.il', [{ vendor: 'ZAXY', handle: '2019069bg402195', title: 'כפכפים Hold', variants: [v] },
+    { vendor: 'ZAXY', handle: '2019069bg40601', title: 'כפכפים Hold', variants: [v] }]);
+  const ps = matchOffers([...ch, ...st]);
+  assert.equal(ps.length, 2);
+  assert.ok(ps.some(p => p.offers.length === 2 && p.offers.every(o => /406/.test(o.url))));
+});
