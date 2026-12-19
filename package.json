@@ -2,6 +2,7 @@
   "name": "shoe-price-compare",
   "private": true,
   "type": "module",
+  "dependencies": { "sharp": "0.33.5" },
   "scripts": {
     "collect": "node scripts/collect.mjs",
     "collect:all": "node lib/run.js",

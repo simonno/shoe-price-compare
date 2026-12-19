@@ -4,6 +4,24 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { STORES } from '../lib/stores.js';
 import { collectShopify } from '../lib/adapters/shopify.js';
 import { matchOffers } from '../lib/match.js';
+import sharp from 'sharp';
+
+// Scores each photo by how white its border is: clean packshots sit on white,
+// worn/lifestyle shots do not. Stored as g.white (0..1) for the site to sort by.
+async function whiteBorder(src) {
+  try {
+    const url = src + (src.includes('?') ? '&' : '?') + 'width=96';
+    const res = await fetch(url, { headers: { 'user-agent': 'ShoePriceCompareBot/0.1 (+https://github.com/simonno/shoe-price-compare)' } });
+    if (!res.ok) return null;
+    const { data, info } = await sharp(Buffer.from(await res.arrayBuffer())).resize(32, 32, { fit: 'fill' }).greyscale().raw().toBuffer({ resolveWithObject: true });
+    let white = 0, n = 0;
+    for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
+      if (x > 2 && x < info.width - 3 && y > 2 && y < info.height - 3) continue;
+      n++; if (data[y * info.width + x] > 232) white++;
+    }
+    return Math.round(white / n * 100) / 100;
+  } catch { return null; }
+}
 
 const report = {}, offers = [];
 for (const [id, s] of Object.entries(STORES)) {
@@ -17,6 +35,9 @@ for (const [id, s] of Object.entries(STORES)) {
 }
 const products = matchOffers(offers).filter(p => p.article && new Set(p.offers.map(o => o.store)).size > 1);
 if (!products.length) { console.error('No matched products; keeping site without live data'); process.exit(0); }
+const jobs = products.flatMap(p => p.offers.flatMap(o => o.images || []));
+for (let i = 0; i < jobs.length; i += 8) await Promise.all(jobs.slice(i, i + 8).map(async g => { g.white = await whiteBorder(g.src); }));
+console.log(`scored ${jobs.length} photos`);
 await mkdir('site/data', { recursive: true });
 await writeFile('site/data/products.json', JSON.stringify({ collectedAt: new Date().toISOString(), report, products }));
 console.log(`${offers.length} offers, ${products.length} products in both stores`);
