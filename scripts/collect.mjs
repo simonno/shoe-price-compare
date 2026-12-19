@@ -42,7 +42,11 @@ const brands = {}; for (const p of products) brands[p.brand] = (brands[p.brand] 
 console.log('brands', JSON.stringify(Object.entries(brands).sort((a, b) => b[1] - a[1]).slice(0, 30)));
 console.log(`scored ${jobs.length} photos`);
 await mkdir('site/data', { recursive: true });
-for (const p of products) for (const o of p.offers) { delete o.seenAt; delete o.image; }
+for (const p of products) {
+  const a = new Set(p.offers.map(o => o.audience));
+  p.audience = a.has('k') ? 'k' : a.has('w') && a.has('m') ? 'u' : a.has('w') ? 'w' : a.has('m') ? 'm' : 'u';
+  for (const o of p.offers) { delete o.seenAt; delete o.image; }
+}
 await writeFile('site/data/products.json', JSON.stringify({ collectedAt: new Date().toISOString(), report, products }));
 const multi = products.filter(p => new Set(p.offers.map(o => o.store)).size > 1).length;
 console.log(`${offers.length} offers, ${products.length} products, ${multi} in 2+ stores`);
