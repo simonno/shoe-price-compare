@@ -114,3 +114,17 @@ test('multi-brand: brand from vendor or title, codes and model-word matching', a
   assert.equal(ps.length, 1);
   assert.equal(ps[0].offers.length, 2);
 });
+
+test('importer code in the URL matches across stores (Story adds a suffix) and keeps colors apart', () => {
+  const v = (s, a = true) => ({ option1: String(s), price: '500', available: a });
+  const ch = parseShopifyProducts('chozen', 'https://www.chozen.co.il', [
+    { vendor: 'VEJA', handle: '106vo2021383a', title: "וג'ה סניקרס VOLLEY לנשים", variants: [v(38), v(39)] },
+    { vendor: 'VEJA', handle: '106vo2020875a', title: "וג'ה סניקרס VOLLEY לנשים", variants: [v(38)] }]);
+  const st = parseShopifyProducts('story', 'https://www.storyonline.co.il', [
+    { vendor: 'VEJA', handle: '106vo2021383a01', title: 'סניקרס לנשים Volley', variants: [{ option1: 'לבן', option2: '39', price: '480', available: true }] }]);
+  const ps = matchOffers([...ch, ...st]);
+  assert.equal(ps.length, 2);
+  const both = ps.find(p => p.offers.length === 2);
+  assert.ok(both);
+  assert.deepEqual(both.offers.map(o => o.store).sort(), ['chozen', 'story']);
+});
