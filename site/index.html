@@ -223,7 +223,18 @@ let P=[],byId=new Map(),collectedAt=null;
 // Audience tabs: הכל / נשים / גברים / ילדים. Unisex shoes show for women and men; kids only under kids.
 const AUD=[['','הכל'],['w','נשים'],['m','גברים'],['kb','ילדים'],['kg','ילדות']];
 let aud='';try{aud=localStorage.getItem('pc-aud')||''}catch(e){}
-const inAud=p=>!aud||p.gender===aud||(aud[0]==='k'?p.gender==='k':p.gender==='u');
+// Audience by label AND by sizes: women's view needs a size of 40 or under, men's a size of 41 or up,
+// kids' a size of 35 or under; adult views never show kids' shoes.
+const inAud=p=>{
+ if(!aud)return true;
+ if(aud[0]==='k')return (p.gender===aud||p.gender==='k')&&p.minS<=35;
+ if(p.gender[0]==='k')return false;
+ if(aud==='w')return (p.gender==='w'||p.gender==='u')&&p.minS<=40.5;
+ return (p.gender==='m'||p.gender==='u')&&p.maxS>=41;};
+// sizes offered in "my size" follow the tab
+const sizeFits=s=>{const n=sizeNum(s);return !aud?true:aud[0]==='k'?n<=38:aud==='w'?n>=34&&n<=43:n>=38};
+function sizeOptions(){const all=[...new Set(P.filter(inAud).flatMap(p=>p.sizes))].filter(sizeFits).sort((a,b)=>sizeNum(a)-sizeNum(b));
+ $('mysize').innerHTML='<option value="">בחרי</option>'+all.map(s=>`<option${s===mysize?' selected':''}>${esc(s)}</option>`).join('');}
 // Categories per audience: one with fewer than 3 models folds into its broader parent.
 const PARENT={'tall-boots':'boots','ankle-boots':'boots',running:'sneakers',outdoor:'sneakers',heels:'flats',flats:'loafers',loafers:'other',slides:'sandals',sandals:'other',slippers:'other',sneakers:'other',boots:'other'};
 let catView=new Map(),catViewFor=null;
@@ -270,7 +281,8 @@ function build(d){
   const sizes=[...new Set(offers.flatMap(o=>Object.keys(o.sizes||{})))].sort((a,b)=>sizeNum(a)-sizeNum(b));
   const minPrice=Math.min(...offers.map(o=>o.price));
   const maxList=Math.max(...offers.map(o=>o.listPrice||o.price));
-  const r={bootish,id:slug(brand)+'-'+hid(p.key||p.article||brand+model),code:p.article,brand,gender,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
+  const sn=sizes.map(sizeNum),minS=Math.min(...sn),maxS=Math.max(...sn);
+  const r={bootish,minS,maxS,id:slug(brand)+'-'+hid(p.key||p.article||brand+model),code:p.article,brand,gender,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
    search:norm([brand,brand==='Vagabond'?'וגבונד':'',model,cat.name,col[0],fmtCode(p.article),p.article,text].join(' '))};
   return r;
  }).filter(Boolean);
@@ -280,8 +292,7 @@ function build(d){
  for(const p of P){const k=p.brand==='Vagabond'&&/^\d{9}$/.test(p.code||'')?'V|'+p.code.slice(0,4)+'|'+p.gender:[p.brand,norm(p.model),p.cat,p.gender].join('|');
   if(!fams.has(k))fams.set(k,[]);fams.get(k).push(p);p.fam=fams.get(k);}
  for(const f of fams.values())f.sort((a,b)=>a.minPrice-b.minPrice);
- const all=[...new Set(P.flatMap(p=>p.sizes))].sort((a,b)=>sizeNum(a)-sizeNum(b));
- $('mysize').innerHTML='<option value="">בחרי</option>'+all.map(s=>`<option${s===mysize?' selected':''}>${s}</option>`).join('');
+ sizeOptions();
  $('foot').innerHTML=`המחירים והמלאי נאספים אוטומטית מ${Object.values(STORES).map(s=>s.name).join(', ')}, ומתעדכנים כל 6 שעות. עדכון אחרון: ${esc(new Date(collectedAt).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}))}.<br>בקרוב: ${PENDING.join(', ')}. ${esc(STORES.story.note)}. התמונות שייכות לחנויות שמהן נלקחו.`;
 }
 
@@ -457,7 +468,7 @@ document.addEventListener('click',e=>{
  const s=e.target.closest('[data-size]');if(s){setSize(s.dataset.size===mysize?'':s.dataset.size);return}
  const g=e.target.closest('[data-g]');if(g){gi=+g.dataset.g;route()}
  if(e.target.closest('#moreCol')){showCols=!showCols;route()}
- const a=e.target.closest('[data-aud]');if(a){aud=a.dataset.aud;try{localStorage.setItem('pc-aud',aud)}catch(err){}route()}
+ const a=e.target.closest('[data-aud]');if(a){aud=a.dataset.aud;try{localStorage.setItem('pc-aud',aud)}catch(err){}if(mysize&&!sizeFits(mysize)){mysize='';try{localStorage.setItem('pc-size','')}catch(err){}}sizeOptions();route()}
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='mysize')setSize(e.target.value);

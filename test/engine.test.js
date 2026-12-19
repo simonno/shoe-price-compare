@@ -151,3 +151,12 @@ test('audience: kids, women, men, unisex, from section or sizes', async () => {
   assert.equal(audienceOf('Boston', ['36', '37', '38', '39', '40', '41']), 'w');
   assert.equal(audienceOf('Boston', ['41', '42', '43', '44', '45']), 'm');
 });
+
+test('sizes overrule labels: 40 and under women, 41 and up men, 35 and under kids', async () => {
+  const { audienceOf } = await import('../lib/adapters/shopify.js');
+  assert.equal(audienceOf('סניקרס יוניסקס', ['36', '37', '38', '39', '40']), 'w');
+  assert.equal(audienceOf('סניקרס לגברים', ['37', '38', '39', '40']), 'w');
+  assert.equal(audienceOf('סניקרס', ['41', '42', '43', '44']), 'm');
+  assert.equal(audienceOf('סניקרס לנשים', ['20', '21', '22']), 'k');
+  assert.equal(audienceOf('סניקרס יוניסקס', ['37', '38', '42', '44']), 'u');
+});
