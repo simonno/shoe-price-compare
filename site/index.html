@@ -356,7 +356,7 @@ function render(){
    <div>${r.b?`<span class="plab">עם הצטרפות</span><span class="price${ib?' best':''}">${fmt(r.b.total)}</span>`:`<span class="plab">${st.club?'':'אין מועדון'}</span>`}</div></div>`}).join('');
 }
 
-function setMode(isReal){real=isReal;STORES.splice(0,STORES.length,...(real?REAL_STORES:DEMO_STORES));MODELS.splice(0,MODELS.length,...(real?REAL_MODELS:DEMO_MODELS));model=MODELS[0];color=model.colors[0];if(!sizes().includes(size))size=39;$('q').value=model.name;render()}
+function setMode(isReal){real=isReal;STORES.splice(0,STORES.length,...(real?REAL_STORES:DEMO_STORES));MODELS.splice(0,MODELS.length,...(real?REAL_MODELS:DEMO_MODELS));if(!sizes().includes(size))size=39;const both=m=>STORES.filter(st=>inStock(st,m,m.colors[0],size)).length;model=[...MODELS].sort((a,b)=>both(b)-both(a))[0];color=model.colors[0];$('q').value=model.name;render()}
 document.addEventListener('click',e=>{
  const m=e.target.closest('[data-m]'),s=e.target.closest('[data-s]');
  if(m){model=MODELS.find(x=>x.id===m.dataset.m);if(!model.colors.includes(color))color=model.colors[0];$('q').value=model.name;render()}
