@@ -221,13 +221,14 @@ let mysize='';try{mysize=localStorage.getItem('pc-size')||''}catch(e){}
 
 let P=[],byId=new Map(),collectedAt=null;
 // Audience tabs: הכל / נשים / גברים / ילדים. Unisex shoes show for women and men; kids only under kids.
-const AUD=[['','הכל'],['w','נשים'],['m','גברים'],['kb','ילדים'],['kg','ילדות']];
+const AUD=[['','הכל'],['w','נשים'],['m','גברים'],['k','ילדים']];
 let aud='';try{aud=localStorage.getItem('pc-aud')||''}catch(e){}
+if(aud==='kb'||aud==='kg')aud='k';
 // Audience by label AND by sizes: women's view needs a size of 40 or under, men's a size of 41 or up,
 // kids' a size of 35 or under; adult views never show kids' shoes.
 const inAud=p=>{
  if(!aud)return true;
- if(aud[0]==='k')return (p.gender===aud||p.gender==='k')&&p.minS<=35;
+ if(aud==='k')return p.gender[0]==='k'&&p.minS<=35;
  if(p.gender[0]==='k')return false;
  if(aud==='w')return (p.gender==='w'||p.gender==='u')&&p.minS<=40.5;
  return (p.gender==='m'||p.gender==='u')&&p.maxS>=41;};
@@ -242,7 +243,7 @@ function effCat(p){
  if(catViewFor!==aud){catViewFor=aud;catView=new Map();
   const items=P.filter(inAud),fam=c=>new Set(items.filter(p=>(catView.get(p)||p.cat)===c).map(p=>p.fam)).size;
   for(const p of items){let c=p.cat;
-   if(['m','kb'].includes(aud)&&['heels','flats'].includes(c))c=p.bootish?'boots':'loafers';
+   if(aud==='m'&&['heels','flats'].includes(c))c=p.bootish?'boots':'loafers';
    if(aud[0]==='k'&&['tall-boots','ankle-boots'].includes(c))c='boots';
    catView.set(p,c)}
   for(let pass=0;pass<4;pass++)for(const c of CATS.map(c=>c.id)){const n=fam(c);if(n&&n<3&&PARENT[c])for(const p of items)if(catView.get(p)===c)catView.set(p,PARENT[c])}}
