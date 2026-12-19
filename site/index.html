@@ -6,13 +6,13 @@
 <title>איפה הכי זול – השוואת מחיר סופי</title>
 <meta name="description" content="משווים מחיר סופי לנעליים בין חנויות: מלאי לפי מידה, מבצעים ומשלוח. מוצאים איפה הכי משתלם לקנות.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* Design language: "איפה הכי זול – שפת עיצוב" (boutique). Tokens mirror project/tokens.json there. */
 :root{color-scheme:light;
 --surface:#f6f1ea;--surface-raised:#fbf8f3;--surface-sunk:#ede6dc;--ink:#1c1a17;--ink-muted:#6b6358;--ink-faint:#9a9187;--on-ink:#f6f1ea;--on-ink-muted:#c9c0b4;
 --line:#e3dbd0;--line-strong:#cfc4b5;--olive:#4a5a3c;--olive-tint:#e4e6da;--sale:#8e2f25;--focus:#4a5a3c;
---font-serif:"Frank Ruhl Libre","David Libre",Georgia,serif;--font-sans:Assistant,Heebo,Arial,sans-serif;
+--font-serif:"Bellefair","Frank Ruhl Libre",Georgia,serif;--font-sans:Assistant,Heebo,Arial,sans-serif;
 --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;
 --radius-0:0;--radius-1:2px;--radius-round:999px;--shadow-pop:0 12px 32px rgba(28,26,23,.14)}
 *{box-sizing:border-box;min-width:0}
@@ -22,14 +22,14 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,var(--space-4))}
 .small{font-size:14px;color:var(--ink-muted)}
-h1,h2,h3{font-family:var(--font-serif);font-weight:700;line-height:1.15;margin:0}
+h1,h2,h3{font-family:var(--font-serif);font-weight:400;line-height:1.15;margin:0}
 .brand{font:600 12px/1.3 var(--font-sans);letter-spacing:.12em;color:var(--ink-muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header */
 .top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:var(--space-6);min-height:76px;flex-wrap:wrap;padding-block:var(--space-3)}
-.logo{font:700 26px/1 var(--font-serif);text-decoration:none;white-space:nowrap}
+.logo{font:400 30px/1 var(--font-serif);text-decoration:none;white-space:nowrap}
 .logo span{color:var(--olive)}
 .sbox{position:relative;flex:1 1 360px}
 .sbox input{width:100%;height:48px;border:1px solid var(--line-strong);border-radius:var(--radius-round);padding:0 48px 0 20px;font-size:16px;background:var(--surface-raised);color:var(--ink)}
@@ -52,12 +52,12 @@ main{min-height:60vh}
 .crumbs{display:flex;flex-wrap:wrap;gap:var(--space-2);font-size:14px;color:var(--ink-muted);margin:var(--space-6) 0 var(--space-3)}
 .crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
 .hero{padding-block:var(--space-16) var(--space-4);border-bottom:1px solid var(--line)}
-.hero h1{font-size:clamp(36px,5.2vw,56px);line-height:1.05}
+.hero h1{font-size:clamp(40px,5.6vw,60px);line-height:1.05}
 .hero p{font-size:18px;max-width:56ch;margin:var(--space-4) 0 0;color:var(--ink-muted)}
 .stats{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-8);margin:var(--space-8) 0 var(--space-8);font-size:14px;color:var(--ink-muted)}
-.stats b{display:block;color:var(--ink);font:700 32px/1.1 var(--font-serif)}
+.stats b{display:block;color:var(--ink);font:400 38px/1.1 var(--font-serif)}
 .dept{display:flex;align-items:baseline;gap:var(--space-4);margin:var(--space-12) 0 var(--space-6)}
-.dept h2{font-size:clamp(26px,3vw,32px)}
+.dept h2{font-size:clamp(28px,3.2vw,36px)}
 .dept .small{margin-inline-start:auto}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:var(--space-6) var(--space-4)}
 .cat{text-decoration:none;display:block}
@@ -65,9 +65,9 @@ main{min-height:60vh}
 .cat:hover .im{transform:translateY(-2px)}
 .cat .im img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain}
 .cat .lb{padding-top:var(--space-3)}
-.cat b{display:block;font:700 19px/1.25 var(--font-serif)}.cat span{font-size:14px;color:var(--ink-muted)}
+.cat b{display:block;font:400 22px/1.25 var(--font-serif)}.cat span{font-size:14px;color:var(--ink-muted)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4);margin:var(--space-2) 0 var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
-.bar h1{font-size:clamp(30px,4vw,40px);flex:1 1 100%;margin-bottom:var(--space-2)}
+.bar h1{font-size:clamp(32px,4.4vw,44px);flex:1 1 100%;margin-bottom:var(--space-2)}
 .chip{display:inline-flex;align-items:center;gap:var(--space-2);min-height:40px;padding:0 var(--space-4);border:1px solid var(--line-strong);background:transparent;cursor:pointer;font-size:14px;text-decoration:none}
 .chip input{accent-color:var(--olive);width:18px;height:18px}
 .bar select{height:40px;border:1px solid var(--line-strong);border-radius:var(--radius-0);padding:0 var(--space-3);background:transparent}
@@ -79,7 +79,7 @@ main{min-height:60vh}
 .card .im img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain}
 .card .badge{position:absolute;top:var(--space-3);inset-inline-start:var(--space-3);z-index:1;background:var(--surface);color:var(--sale);font:700 12px var(--font-sans);padding:2px 8px;border-radius:var(--radius-1)}
 .card .tx{padding-top:var(--space-3);display:grid;gap:2px}
-.card .nm{font:700 20px/1.2 var(--font-serif)}
+.card .nm{font:400 23px/1.2 var(--font-serif)}
 .card .sub{font-size:14px;color:var(--ink-muted)}
 .card .pr{margin-top:var(--space-2);display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .card .pr b{font-size:18px;font-weight:700}
@@ -96,7 +96,7 @@ main{min-height:60vh}
 .thumbs button{flex:none;width:72px;height:72px;padding:4px;border:1.5px solid transparent;background:var(--surface-sunk);cursor:pointer;position:relative}
 .thumbs button[aria-pressed=true]{border-color:var(--ink)}
 .thumbs img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
-.info h1{font-size:clamp(30px,3.6vw,40px);margin-top:var(--space-1)}
+.info h1{font-size:clamp(32px,4vw,44px);margin-top:var(--space-1)}
 .meta{font-size:14px;color:var(--ink-muted);margin-top:var(--space-2)}
 .swatches{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-4)}
 .swatches a{display:flex;align-items:center;gap:var(--space-2);min-height:36px;padding:0 var(--space-3) 0 var(--space-1);border:1px solid var(--line-strong);text-decoration:none;font-size:14px;border-radius:var(--radius-round)}
@@ -110,8 +110,8 @@ main{min-height:60vh}
 .sizes button.out{border-color:var(--line);color:var(--ink-faint);text-decoration:line-through}
 .best{margin-top:var(--space-6);background:var(--ink);color:var(--on-ink);padding:var(--space-6)}
 .best .lab{font-size:14px;color:var(--on-ink-muted)}
-.best .price{font:700 clamp(48px,6.5vw,64px)/1 var(--font-serif);margin-top:var(--space-2);font-variant-numeric:tabular-nums}
-.best .store{font:700 22px var(--font-serif);margin-top:var(--space-1)}
+.best .price{font:400 clamp(52px,7vw,68px)/1 var(--font-serif);margin-top:var(--space-2);font-variant-numeric:tabular-nums}
+.best .store{font:400 26px var(--font-serif);margin-top:var(--space-1)}
 .best .why{margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid #3a3631;font-size:15px;line-height:1.55}
 .best .why b{color:var(--olive-tint)}
 .buy{display:inline-flex;align-items:center;gap:var(--space-2);margin-top:var(--space-4);min-height:48px;padding:0 var(--space-6);background:var(--on-ink);color:var(--ink);font-weight:700;text-decoration:none}
@@ -120,7 +120,7 @@ main{min-height:60vh}
 .rank{list-style:none;margin:var(--space-2) 0 0;padding:0}
 .rank li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px var(--space-3);align-items:center;padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
 .rank .n{width:26px;height:26px;border-radius:var(--radius-round);background:var(--surface-sunk);display:grid;place-items:center;font-weight:700;font-size:13px}
-.rank .s{font:700 18px var(--font-serif)}
+.rank .s{font:400 21px var(--font-serif)}
 .rank .s a{text-decoration:none}.rank .s a:hover{text-decoration:underline}
 .rank .p{font-weight:700;font-size:18px;text-align:end;font-variant-numeric:tabular-nums}
 .rank .w{grid-column:2/4;font-size:14px;color:var(--ink-muted);line-height:1.45}
