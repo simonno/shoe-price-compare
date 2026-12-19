@@ -230,7 +230,10 @@ let catView=new Map(),catViewFor=null;
 function effCat(p){
  if(catViewFor!==aud){catViewFor=aud;catView=new Map();
   const items=P.filter(inAud),fam=c=>new Set(items.filter(p=>(catView.get(p)||p.cat)===c).map(p=>p.fam)).size;
-  for(const p of items)catView.set(p,p.cat);
+  for(const p of items){let c=p.cat;
+   if(['m','kb'].includes(aud)&&['heels','flats'].includes(c))c=p.bootish?'boots':'loafers';
+   if(aud[0]==='k'&&['tall-boots','ankle-boots'].includes(c))c='boots';
+   catView.set(p,c)}
   for(let pass=0;pass<4;pass++)for(const c of CATS.map(c=>c.id)){const n=fam(c);if(n&&n<3&&PARENT[c])for(const p of items)if(catView.get(p)===c)catView.set(p,PARENT[c])}}
  return catView.get(p)||p.cat}
 const catName=id=>CATS.find(c=>c.id===id)?.name||'עוד נעליים';
@@ -262,11 +265,12 @@ function build(d){
   const heb=offers[0].title.replace(/[A-Za-z0-9'".&-]+/g,' ').replace(/\s+/g,' ').trim();
   const model=p.model?String(p.model).replace(/\b\p{L}/gu,c=>c.toUpperCase()).replace(/\B\p{L}+/gu,w=>w.toLowerCase()):(heb||brand);
   const gender=p.audience||'u';
+  const bootish=/מגפ|boot|chelsea|צ'לסי/i.test(text);
   if(gender[0]==='k'&&['tall-boots','ankle-boots'].includes(cat.id))cat=CATS.find(c=>c.id==='boots');
   const sizes=[...new Set(offers.flatMap(o=>Object.keys(o.sizes||{})))].sort((a,b)=>sizeNum(a)-sizeNum(b));
   const minPrice=Math.min(...offers.map(o=>o.price));
   const maxList=Math.max(...offers.map(o=>o.listPrice||o.price));
-  const r={id:slug(brand)+'-'+hid(p.key||p.article||brand+model),code:p.article,brand,gender,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
+  const r={bootish,id:slug(brand)+'-'+hid(p.key||p.article||brand+model),code:p.article,brand,gender,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
    search:norm([brand,brand==='Vagabond'?'וגבונד':'',model,cat.name,col[0],fmtCode(p.article),p.article,text].join(' '))};
   return r;
  }).filter(Boolean);
