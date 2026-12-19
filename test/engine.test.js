@@ -138,3 +138,9 @@ test('suffix trimming only at Story: two Zaxy colors stay apart', () => {
   assert.equal(ps.length, 2);
   assert.ok(ps.some(p => p.offers.length === 2 && p.offers.every(o => /406/.test(o.url))));
 });
+
+test("kids' shoes are left out", () => {
+  const v = { option1: '35', price: '100', available: true };
+  assert.equal(parseShopifyProducts('chozen', 'https://c', [{ vendor: 'ADIDAS', handle: 'x1', title: 'אדידס סניקרס RUNFALCON לילדים', variants: [v] }]).length, 0);
+  assert.equal(parseShopifyProducts('chozen', 'https://c', [{ vendor: 'ADIDAS', handle: 'x2', title: 'אדידס סניקרס SAMBA לנשים', variants: [v] }]).length, 1);
+});

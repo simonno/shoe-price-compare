@@ -262,7 +262,7 @@ function card(p){
  const av=!mysize?`<div class="av no">${nStores(p)>1?`ב-${nStores(p)} חנויות`:`${esc(inStore(STORES[p.offers[0].store].name))}`}</div>`
   :b?`<div class="av ok">במידה ${esc(mysize)}: הכי זול ${esc(inStore(b.st.name))}</div>`:`<div class="av no">אזל במידה ${esc(mysize)}</div>`;
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im">${disc>=10?`<span class="badge">עד ‎-${disc}%</span>`:''}${img(p,400)}</div>
- <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
+ <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)}${p.color?' · '+esc(p.color):''}</span>
  <div class="pr"><b>${b?'':'החל מ-'}${ilsR(price)}</b>${b?`<span class="small">כולל משלוח</span>`:''}</div>${av}</div></a>`;
 }
 
@@ -285,7 +285,7 @@ function deals(){
 function dealCard(d){
  const {p,b}=d;
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im"><span class="badge">‎-${d.pct}%</span>${img(p,400)}</div>
- <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
+ <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)}${p.color?' · '+esc(p.color):''}</span>
  <div class="pr"><b>${ils(b.total)}</b><s>${ils(d.list)}</s></div>
  <span class="save">חוסכת ${ilsR(d.save)} ${esc(inStore(b.st.name))}</span>
  ${d.gap>=20?`<span class="gap">פער של ${ilsR(d.gap)} בין החנויות</span>`:''}</div></a>`;
@@ -364,7 +364,7 @@ function product(p){
    ${p.imgs.length>1?`<div class="thumbs">${p.imgs.map((x,i)=>`<button type="button" data-g="${i}" aria-pressed="${i===g}" aria-label="תמונה ${i+1}"><img src="${esc(sized(x.src,150))}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
    ${p.imgs[g]?`<div class="small" style="margin-top:6px">תמונה: ${esc(STORES[p.imgs[g].s].name)}</div>`:''}</div>
   <div class="info"><span class="brand">${esc(p.brand.toUpperCase())}</span><h1>${esc(p.model)} · ${esc(p.catName)}</h1>
-   <div class="meta">צבע: ${esc(p.color||'—')}${p.code?` · קוד דגם ${esc(fmtCode(p.code))}`:''} · נמכר ב-${nStores(p)} ${nStores(p)>1?'חנויות':'חנות'}</div>
+   <div class="meta">${p.color?`צבע: ${esc(p.color)} · `:''}${p.code?`קוד דגם ${esc(fmtCode(p.code))} · `:''} נמכר ב-${nStores(p)} ${nStores(p)>1?'חנויות':'חנות'}</div>
    ${sib.length>1?`<div class="swatches">${sib.map(x=>{const dup=sib.filter(y=>y.color===x.color).length>1;return `<a href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><i style="background:${esc(x.hex||'#ddd')}"></i>${esc(x.color||'צבע')}${dup?` <span class="small">${esc(fmtCode(x.code||'').slice(5))}</span>`:''}</a>`}).join('')}</div>`:''}
    <div class="sizes"><h3>מידה</h3><div class="row">${sizeBtns}</div></div>
    ${deal}
@@ -419,7 +419,7 @@ function suggest(){
  hits=[...cats.slice(0,4),...prods,{t:'s',v}];act=0;
  sg.innerHTML=hits.map((h,i)=>{const a=`role="option" id="o${i}" data-i="${i}" aria-selected="${i===act}"`;
   if(h.t==='c')return `<li ${a}><span class="th">${img(P.find(p=>p.cat===h.c.id&&p.imgs[0])||{imgs:[]},120)}</span><span><b>${esc(h.c.name)}</b><small>נעליים</small></span><span class="kind">קטגוריה</span></li>`;
-  if(h.t==='p'){const b=mysize?bestFor(h.p,mysize):null;return `<li ${a}><span class="th">${img(h.p,120)}</span><span>${esc(h.p.brand)} ${esc(h.p.model)}<small>${esc(h.p.catName)} · ${esc(h.p.color)}</small></span><span class="kind">${b?ilsR(b.total):'מ-'+ilsR(h.p.minPrice)}</span></li>`}
+  if(h.t==='p'){const b=mysize?bestFor(h.p,mysize):null;return `<li ${a}><span class="th">${img(h.p,120)}</span><span>${esc(h.p.brand)} ${esc(h.p.model)}<small>${esc(h.p.catName)}${h.p.color?' · '+esc(h.p.color):''}</small></span><span class="kind">${b?ilsR(b.total):'מ-'+ilsR(h.p.minPrice)}</span></li>`}
   return `<li ${a}><span class="th"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b6358" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span>כל התוצאות עבור "${esc(h.v)}"<small>${searchItems(h.v).length} מוצרים</small></span></li>`}).join('');
  sg.hidden=false;q.setAttribute('aria-expanded','true');q.setAttribute('aria-activedescendant','o0');
 }
