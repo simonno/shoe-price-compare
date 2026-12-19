@@ -143,6 +143,8 @@ test('audience: kids, women, men, unisex, from section or sizes', async () => {
   const { audienceOf } = await import('../lib/adapters/shopify.js');
   const v = { option1: '30', price: '100', available: true };
   assert.equal(parseShopifyProducts('chozen', 'https://c', [{ vendor: 'ADIDAS', handle: 'x1', title: 'אדידס סניקרס RUNFALCON לילדים', variants: [v] }])[0].audience, 'k');
+  assert.equal(audienceOf('סנדלים לבנות', ['30']), 'kg');
+  assert.equal(audienceOf('נעלי ספורט לבנים', ['30']), 'kb');
   assert.equal(audienceOf('אדידס סניקרס SAMBA לנשים', ['38']), 'w');
   assert.equal(audienceOf('סניקרס Samba', ['41'], 'm'), 'm');
   assert.equal(audienceOf("וג'ה סניקרס יוניסקס", ['38', '44']), 'u');

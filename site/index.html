@@ -202,7 +202,7 @@ const CATS=[
  {id:'loafers',name:'מוקסינים ולופרס',re:/מוקס|לופר|loafer|moccasin|penny|אוקספורד|oxford|derby/i},
  {id:'flats',name:'נעלי בובה ומרי ג׳יין',re:/בובה|ballet|ballerina|mary|מרי|שטוח|שפיץ|flat/i},
  {id:'heels',name:'נעלי עקב',re:/עקב|heel|pump|slingback|סירה/i},
- {id:'slides',name:'כפכפים וסלייד',re:/כפכ|slide|סליידס|flip|אצבע/i},
+ {id:'slides',name:'כפכפים',re:/כפכ|slide|סליידס|flip|אצבע/i},
  {id:'sandals',name:'סנדלים',re:/סנדל|sandal|mule|מיול/i},
  {id:'slippers',name:'נעלי בית',re:/נעלי בית|slipper/i},
  {id:'other',name:'עוד נעליים',re:/./}
@@ -221,9 +221,19 @@ let mysize='';try{mysize=localStorage.getItem('pc-size')||''}catch(e){}
 
 let P=[],byId=new Map(),collectedAt=null;
 // Audience tabs: הכל / נשים / גברים / ילדים. Unisex shoes show for women and men; kids only under kids.
-const AUD=[['','הכל'],['w','נשים'],['m','גברים'],['k','ילדים']];
+const AUD=[['','הכל'],['w','נשים'],['m','גברים'],['kb','ילדים'],['kg','ילדות']];
 let aud='';try{aud=localStorage.getItem('pc-aud')||''}catch(e){}
-const inAud=p=>!aud||p.gender===aud||(aud!=='k'&&p.gender==='u');
+const inAud=p=>!aud||p.gender===aud||(aud[0]==='k'?p.gender==='k':p.gender==='u');
+// Categories per audience: one with fewer than 3 models folds into its broader parent.
+const PARENT={'tall-boots':'boots','ankle-boots':'boots',running:'sneakers',outdoor:'sneakers',heels:'flats',flats:'loafers',loafers:'other',slides:'sandals',sandals:'other',slippers:'other',sneakers:'other',boots:'other'};
+let catView=new Map(),catViewFor=null;
+function effCat(p){
+ if(catViewFor!==aud){catViewFor=aud;catView=new Map();
+  const items=P.filter(inAud),fam=c=>new Set(items.filter(p=>(catView.get(p)||p.cat)===c).map(p=>p.fam)).size;
+  for(const p of items)catView.set(p,p.cat);
+  for(let pass=0;pass<4;pass++)for(const c of CATS.map(c=>c.id)){const n=fam(c);if(n&&n<3&&PARENT[c])for(const p of items)if(catView.get(p)===c)catView.set(p,PARENT[c])}}
+ return catView.get(p)||p.cat}
+const catName=id=>CATS.find(c=>c.id===id)?.name||'עוד נעליים';
 const audTabs=()=>`<nav class="aud" aria-label="למי">${AUD.map(([k,l])=>`<button type="button" data-aud="${k}" aria-pressed="${k===aud}">${l}</button>`).join('')}</nav>`;
 const audName=()=>aud?' · '+AUD.find(a=>a[0]===aud)[1]:'';
 
@@ -238,8 +248,8 @@ function build(d){
   if(!offers.length)return null;
   const text=offers.map(o=>[o.title,o.productType].join(' ')).join(' ');
   let cat=CATS.find(c=>c.re.test(text));
-  // Men: one boots category, and no heels / ballet-flats categories
-  if((p.audience||'u')==='m'){
+  // Men and boys: one boots category, and no heels / ballet-flats categories
+  if(['m','kb'].includes(p.audience||'u')){
    if(['tall-boots','ankle-boots'].includes(cat.id)||(['heels','flats'].includes(cat.id)&&/מגפ|boot|chelsea|צ'לסי/i.test(text)))cat=CATS.find(c=>c.id==='boots');
    else if(['heels','flats'].includes(cat.id))cat=CATS.find(c=>c.id==='loafers');
   }
@@ -252,6 +262,7 @@ function build(d){
   const heb=offers[0].title.replace(/[A-Za-z0-9'".&-]+/g,' ').replace(/\s+/g,' ').trim();
   const model=p.model?String(p.model).replace(/\b\p{L}/gu,c=>c.toUpperCase()).replace(/\B\p{L}+/gu,w=>w.toLowerCase()):(heb||brand);
   const gender=p.audience||'u';
+  if(gender[0]==='k'&&['tall-boots','ankle-boots'].includes(cat.id))cat=CATS.find(c=>c.id==='boots');
   const sizes=[...new Set(offers.flatMap(o=>Object.keys(o.sizes||{})))].sort((a,b)=>sizeNum(a)-sizeNum(b));
   const minPrice=Math.min(...offers.map(o=>o.price));
   const maxList=Math.max(...offers.map(o=>o.listPrice||o.price));
@@ -259,7 +270,7 @@ function build(d){
    search:norm([brand,brand==='Vagabond'?'וגבונד':'',model,cat.name,col[0],fmtCode(p.article),p.article,text].join(' '))};
   return r;
  }).filter(Boolean);
- byId=new Map(P.map(p=>[p.id,p]));
+ byId=new Map(P.map(p=>[p.id,p]));catViewFor=null;
  // Families: the same model in several colors. Vagabond by its 4-digit style; others by brand+model+category+audience.
  const fams=new Map();
  for(const p of P){const k=p.brand==='Vagabond'&&/^\d{9}$/.test(p.code||'')?'V|'+p.code.slice(0,4)+'|'+p.gender:[p.brand,norm(p.model),p.cat,p.gender].join('|');
@@ -301,7 +312,7 @@ function card(p){
  const others=p.fam.filter(x=>x!==p);
  const sw=others.length?`<div class="sw">${others.slice(0,3).map(x=>`<span class="mini">${img(x,80)}</span>`).join('')}<span class="small">${others.length===1?'עוד צבע':'עוד '+others.length+' צבעים'}</span></div>`:'';
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im">${disc>=10?`<span class="badge">עד ‎-${disc}%</span>`:''}${img(p,400)}</div>
- <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)}${p.color?' · '+esc(p.color):''}</span>
+ <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(catName(effCat(p)))}${p.color?' · '+esc(p.color):''}</span>
  <div class="pr"><b>${b?'':'החל מ-'}${ilsR(price)}</b>${b?`<span class="small">כולל משלוח</span>`:''}</div>${av}${sw}</div></a>`;
 }
 
@@ -325,7 +336,7 @@ function deals(){
 function dealCard(d){
  const {p,b}=d;
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im"><span class="badge">‎-${d.pct}%</span>${img(p,400)}</div>
- <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)}${p.color?' · '+esc(p.color):''}</span>
+ <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(catName(effCat(p)))}${p.color?' · '+esc(p.color):''}</span>
  <div class="pr"><b>${ils(b.total)}</b><s>${ils(d.list)}</s></div>
  <span class="save">חוסכת ${ilsR(d.save)} ${esc(inStore(b.st.name))}</span>
  ${d.gap>=20?`<span class="gap">פער של ${ilsR(d.gap)} בין החנויות</span>`:''}${p.fam.length>1?`<span class="small">${p.fam.length} צבעים</span>`:''}</div></a>`;
@@ -342,7 +353,7 @@ function dealsPage(){
 
 const brandList=()=>{const m={};for(const p of P.filter(inAud))m[p.brand]=(m[p.brand]||0)+1;return Object.entries(m).filter(([b])=>b!=='Other').sort((a,b)=>b[1]-a[1])};
 function home(){
- const counts=CATS.map(c=>({c,items:P.filter(p=>p.cat===c.id&&inAud(p))})).filter(x=>x.items.length);
+ const counts=CATS.map(c=>({c,items:P.filter(p=>inAud(p)&&effCat(p)===c.id)})).filter(x=>x.items.length);
  const multi=P.filter(p=>nStores(p)>1).length;
  return `<section class="hero"><h1>מוצאים איפה הכי משתלם לקנות</h1>
  <p>בוחרים מוצר ומידה, ואנחנו בודקים בכל החנויות את המלאי, המבצעים והמשלוח, ומראים את המחיר הסופי הכי זול.</p>
@@ -400,12 +411,12 @@ function product(p){
   <div class="why"><b>למה כאן?</b> ${esc(why(b,inS,size,0))}</div><a class="buy" href="${esc(b.o.url)}" target="_blank" rel="noopener">לקנייה ${esc(inStore(b.st.name))} ←</a></div>`;}
  const rows=(size?inS.slice(1):inS).map((q,i)=>`<li><span class="n">${size?i+2:i+1}</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">${esc(size?why(q,inS,size,i+1):(q.disc?`מבצע של ${q.disc}% · `:'')+(q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם'))}</span></li>`).join('')
   +out.map(q=>`<li class="na"><span class="n">—</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">אזל במידה ${esc(size)}</span></li>`).join('');
- return `<nav class="crumbs"><a href="#/">ראשי</a>›<a href="#/c/${p.cat}">${esc(p.catName)}</a>›<a href="#/b/${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>›<span>${esc(p.model)}</span></nav>
+ return `<nav class="crumbs"><a href="#/">ראשי</a>›<a href="#/c/${effCat(p)}">${esc(catName(effCat(p)))}</a>›<a href="#/b/${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>›<span>${esc(p.model)}</span></nav>
  <div class="pdp">
   <div class="gal"><div class="main">${p.imgs[g]?`<img src="${esc(sized(p.imgs[g].src,900))}" alt="${esc(p.brand+' '+p.model)}">`:''}</div>
    ${p.imgs.length>1?`<div class="thumbs">${p.imgs.map((x,i)=>`<button type="button" data-g="${i}" aria-pressed="${i===g}" aria-label="תמונה ${i+1}"><img src="${esc(sized(x.src,150))}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
    ${p.imgs[g]?`<div class="small" style="margin-top:6px">תמונה: ${esc(STORES[p.imgs[g].s].name)}</div>`:''}</div>
-  <div class="info"><span class="brand">${esc(p.brand.toUpperCase())}</span><h1>${esc(p.model)} · ${esc(p.catName)}</h1>
+  <div class="info"><span class="brand">${esc(p.brand.toUpperCase())}</span><h1>${esc(p.model)} · ${esc(catName(effCat(p)))}</h1>
    <div class="meta">${p.color?`צבע: ${esc(p.color)} · `:''}${p.code?`קוד דגם ${esc(fmtCode(p.code))} · `:''} ${({w:'לנשים · ',m:'לגברים · ',k:'לילדים · '})[p.gender]||''}נמכר ב-${nStores(p)} ${nStores(p)>1?'חנויות':'חנות'}</div>
    ${sib.length>1?`<button type="button" class="morecol" id="moreCol" aria-expanded="${showCols}" aria-controls="colPanel">${showCols?'הסתרת הצבעים':`צבעים נוספים (${sib.length-1})`}</button>
    <div class="colpanel" id="colPanel"${showCols?'':' hidden'}>${sib.map(x=>{const xb=size?bestFor(x,size):null;return `<a class="ctile" href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><span class="im">${img(x,160)}</span><span class="cl">${esc(x.color||'צבע '+(sib.indexOf(x)+1))}</span><span class="cp">${xb?ilsR(xb.total):size?'אזל במידה '+esc(size):'מ-'+ilsR(x.minPrice)}</span></a>`}).join('')}</div>`:''}
@@ -426,7 +437,7 @@ function route(){
  const [,kind,arg]=h.split('/');
  let html;
  if(kind==='b'){const items=P.filter(p=>p.brand===arg);html=listing(arg,items,`<span>${esc(arg)}</span>`);}
- else if(kind==='c'){const c=CATS.find(c=>c.id===arg);const items=c?P.filter(p=>p.cat===c.id):P;html=listing(c?c.name:'כל הנעליים',items,`<span>${esc(c?c.name:'כל הנעליים')}</span>`);}
+ else if(kind==='c'){const c=CATS.find(c=>c.id===arg);const items=c?P.filter(p=>effCat(p)===c.id):P;html=listing(c?c.name:'כל הנעליים',items,`<span>${esc(c?c.name:'כל הנעליים')}</span>`);}
  else if(kind==='s'){$('q').value=arg||'';html=listing(`תוצאות עבור "${arg}"`,searchItems(arg||''),`<span>חיפוש</span>`);}
  else if(kind==='p'&&byId.has(arg)){html=product(byId.get(arg));}
  else if(kind==='deals'){html=dealsPage();}
@@ -463,7 +474,7 @@ function suggest(){
  hits=[...cats.slice(0,4),...prods,{t:'s',v}];act=0;
  sg.innerHTML=hits.map((h,i)=>{const a=`role="option" id="o${i}" data-i="${i}" aria-selected="${i===act}"`;
   if(h.t==='c')return `<li ${a}><span class="th">${img(P.find(p=>p.cat===h.c.id&&p.imgs[0])||{imgs:[]},120)}</span><span><b>${esc(h.c.name)}</b><small>נעליים</small></span><span class="kind">קטגוריה</span></li>`;
-  if(h.t==='p'){const b=mysize?bestFor(h.p,mysize):null;return `<li ${a}><span class="th">${img(h.p,120)}</span><span>${esc(h.p.brand)} ${esc(h.p.model)}<small>${esc(h.p.catName)}${h.p.color?' · '+esc(h.p.color):''}</small></span><span class="kind">${b?ilsR(b.total):'מ-'+ilsR(h.p.minPrice)}</span></li>`}
+  if(h.t==='p'){const b=mysize?bestFor(h.p,mysize):null;return `<li ${a}><span class="th">${img(h.p,120)}</span><span>${esc(h.p.brand)} ${esc(h.p.model)}<small>${esc(catName(effCat(h.p)))}${h.p.color?' · '+esc(h.p.color):''}</small></span><span class="kind">${b?ilsR(b.total):'מ-'+ilsR(h.p.minPrice)}</span></li>`}
   return `<li ${a}><span class="th"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b6358" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span>כל התוצאות עבור "${esc(h.v)}"<small>${groupFams(searchItems(h.v).filter(inAud)).length} דגמים</small></span></li>`}).join('');
  sg.hidden=false;q.setAttribute('aria-expanded','true');q.setAttribute('aria-activedescendant','o0');
 }

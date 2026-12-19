@@ -44,7 +44,9 @@ console.log(`scored ${jobs.length} photos`);
 await mkdir('site/data', { recursive: true });
 for (const p of products) {
   const a = new Set(p.offers.map(o => o.audience));
-  p.audience = a.has('k') ? 'k' : a.has('w') && a.has('m') ? 'u' : a.has('w') ? 'w' : a.has('m') ? 'm' : 'u';
+  const kid = [...a].filter(x => x[0] === 'k');
+  p.audience = kid.length ? (kid.includes('kg') && !kid.includes('kb') ? 'kg' : kid.includes('kb') && !kid.includes('kg') ? 'kb' : 'k')
+    : a.has('w') && a.has('m') ? 'u' : a.has('w') ? 'w' : a.has('m') ? 'm' : 'u';
   for (const o of p.offers) { delete o.seenAt; delete o.image; }
 }
 await writeFile('site/data/products.json', JSON.stringify({ collectedAt: new Date().toISOString(), report, products }));
