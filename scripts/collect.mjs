@@ -33,11 +33,13 @@ for (const [id, s] of Object.entries(STORES)) {
   } catch (e) { report[id] = { ok: false, error: e.message }; }
   console.log(id, report[id]);
 }
-const products = matchOffers(offers).filter(p => p.article && new Set(p.offers.map(o => o.store)).size > 1);
+// Keep every Vagabond shoe with a style code; the site shows where each is sold, even if only in one store.
+const products = matchOffers(offers).filter(p => p.article);
 if (!products.length) { console.error('No matched products; keeping site without live data'); process.exit(0); }
 const jobs = products.flatMap(p => p.offers.flatMap(o => o.images || []));
 for (let i = 0; i < jobs.length; i += 8) await Promise.all(jobs.slice(i, i + 8).map(async g => { g.white = await whiteBorder(g.src); }));
 console.log(`scored ${jobs.length} photos`);
 await mkdir('site/data', { recursive: true });
 await writeFile('site/data/products.json', JSON.stringify({ collectedAt: new Date().toISOString(), report, products }));
-console.log(`${offers.length} offers, ${products.length} products in both stores`);
+const multi = products.filter(p => new Set(p.offers.map(o => o.store)).size > 1).length;
+console.log(`${offers.length} offers, ${products.length} products, ${multi} in 2+ stores`);

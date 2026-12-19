@@ -20,7 +20,7 @@ const chozen = parseShopifyProducts('chozen', 'https://www.chozen.co.il', [{
 }]);
 
 test('shopify parser reads article, sizes and sale price', () => {
-  assert.equal(story[0].article, '285611004089');
+  assert.equal(story[0].article, '611004089');
   assert.deepEqual(story[0].sizes, { 36: false, 37: false, 38: true, 39: true, 40: true, 41: false });
   assert.equal(chozen[0].price, 720);
   assert.equal(chozen[0].listPrice, 900);
@@ -62,7 +62,7 @@ test('awin feed rows are grouped into one offer per article with sizes', () => {
     'Other,Boot,1,Black,38,10,10,1,https://x/2,GBP\n';
   const [o, ...rest] = parseAwinFeed('asos', csv);
   assert.equal(rest.length, 0);
-  assert.equal(o.article, '285611004089');
+  assert.equal(o.article, '611004089');
   assert.deepEqual(o.sizes, { 38: true, 39: false });
 });
 
@@ -71,8 +71,23 @@ test('terminal x JSON-LD product page', () => {
     { size: '38', offers: { price: 583.92, availability: 'https://schema.org/InStock' } },
     { size: '39', offers: { price: 583.92, availability: 'https://schema.org/OutOfStock' } }] };
   const o = parseProductPage(`<script type="application/ld+json">${JSON.stringify(ld)}</script>`, 'https://www.terminalx.com/x.html');
-  assert.equal(o.article, '285611004089');
+  assert.equal(o.article, '611004089');
   assert.deepEqual(o.sizes, { 38: true, 39: false });
+});
+
+test('style code matches across store formats (Story, CHOZEN, Ronen Chen, dashed)', async () => {
+  const { vagabondArticle, formatArticle } = await import('../lib/normalize.js');
+  assert.equal(vagabondArticle('28562321012001'), '623210120');
+  assert.equal(vagabondArticle('285623210120'), '623210120');
+  assert.equal(vagabondArticle('ilona-high-heel-boots-7623210120', '76232101200141'), '623210120');
+  assert.equal(vagabondArticle('Ilona 6232-101-20 boot'), '623210120');
+  assert.equal(formatArticle('623210120'), '6232-101-20');
+  const ronen = parseShopifyProducts('ronenchen', 'https://ronenchen.co.il', [{ handle: 'ilona-high-heel-boots-7623210120', title: 'Ilona High Heel Boots',
+    variants: [{ option1: 'black', option2: '39', sku: '76232101200139', price: '599.00', compare_at_price: '799.00', available: true }] }]);
+  const chozen2 = parseShopifyProducts('chozen', 'https://www.chozen.co.il', [{ handle: '285623210120', title: 'ILONA',
+    variants: [{ option1: '39', price: '640', compare_at_price: '800', available: false }] }]);
+  const [p] = matchOffers([...ronen, ...chozen2]);
+  assert.equal(p.offers.length, 2);
 });
 
 test('robots.txt: Terminal X search is off limits, brand pages are fine', () => {
