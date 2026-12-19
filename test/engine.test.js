@@ -95,3 +95,22 @@ test('robots.txt: Terminal X search is off limits, brand pages are fine', () => 
   assert.equal(isAllowed(rules, '/catalogsearch/result/?q=vagabond'), false);
   assert.equal(isAllowed(rules, '/brands/vagabond'), true);
 });
+
+test('multi-brand: brand from vendor or title, codes and model-word matching', async () => {
+  const { brandOf, brandCode, modelWords } = await import('../lib/brands.js');
+  assert.equal(brandOf('VAGABOND SHOEMAKERS', 'x'), 'Vagabond');
+  assert.equal(brandOf('Ronen Chen Online', 'Angel Alarcon Classics Boots'), 'Angel Alarcon');
+  assert.equal(brandOf('ADIDAS', 'אדידס סניקרס SAMBA OG לנשים'), 'Adidas');
+  assert.equal(brandCode('Nike', 'Air Force 1 DD8959-100'), 'DD8959-100');
+  assert.equal(brandCode('Adidas', 'samba-og-b75806'), 'B75806');
+  assert.equal(modelWords('Adidas', 'אדידס סניקרס SAMBA OG לנשים'), 'SAMBA');
+  const a = parseShopifyProducts('chozen', 'https://c', [{ vendor: 'ADIDAS', handle: 'samba-1', title: 'אדידס סניקרס SAMBA לנשים',
+    variants: [{ option1: 'לבן', option2: '38 2/3', price: '449', available: true }] }]);
+  const b = parseShopifyProducts('story', 'https://s', [{ vendor: 'ADIDAS', handle: 'x', title: 'סניקרס לנשים Samba',
+    variants: [{ option1: 'White', option2: '38 2/3', price: '429', available: true }] }]);
+  assert.equal(a[0].brand, 'Adidas');
+  assert.deepEqual(Object.keys(a[0].sizes), ['38 2/3']);
+  const ps = matchOffers([...a, ...b]);
+  assert.equal(ps.length, 1);
+  assert.equal(ps[0].offers.length, 2);
+});

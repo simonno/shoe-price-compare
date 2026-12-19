@@ -129,6 +129,8 @@ main{min-height:60vh}
 .card .im img,.cat .im img,.gal .main img,.thumbs img,#sugg .th img{mix-blend-mode:multiply}
 .card .im img,.cat .im img{inset:0;width:100%;height:100%}
 .gal .main img{inset:0;width:100%;height:100%}
+.brands{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-4)}
+.brands .chip .small{font-size:12px}
 .navl{font:400 20px var(--font-serif);text-decoration:none;color:var(--sale);white-space:nowrap}
 .navl:hover{text-decoration:underline}
 .save{display:inline-block;margin-top:var(--space-1);font-size:14px;font-weight:700;color:var(--olive)}
@@ -170,17 +172,20 @@ const STORES={
  ronenchen:{name:'רונן חן',ship:0,freeOver:0}
 };
 const PENDING=['טרמינל X','המשביר 365','Revolve','ASOS','האתר הרשמי של Vagabond'];
-const SIZES=['35','36','37','38','39','40','41','42','43'];
+const sizeNum=s=>parseFloat(s)+(/ 1\/3/.test(s)?.33:/ 2\/3/.test(s)?.67:0);
+const GENDER=[['w','נשים',/נשים|women|woman|ladies|\bw\b/i],['m','גברים',/גברים|\bmen\b|\bman\b|\bm\b/i]];
 // Categories, most specific first. Matched against store titles and product types (Hebrew + English).
 const CATS=[
  {id:'tall-boots',name:'מגפיים גבוהים',re:/מגפיים גבוה|מגף גבוה|גבוהים לנשים|knee|tall|over.?the.?knee|high boots/i},
  {id:'ankle-boots',name:'מגפונים',re:/מגפונ|קרסול|ankle|bootie/i},
  {id:'boots',name:'מגפיים',re:/מגפ|boot|chelsea|צ'לסי/i},
- {id:'loafers',name:'מוקסינים ולופרס',re:/מוקס|לופר|loafer|moccasin|penny/i},
+ {id:'sneakers',name:'סניקרס',re:/סניק|sneaker|trainer|נעלי ספורט|נעלי ריצה|running/i},
+ {id:'outdoor',name:'נעלי הליכה ושטח',re:/הליכה|hiking|trail|שטח/i},
+ {id:'loafers',name:'מוקסינים ולופרס',re:/מוקס|לופר|loafer|moccasin|penny|אוקספורד|oxford|derby/i},
  {id:'flats',name:'נעלי בובה ומרי ג׳יין',re:/בובה|ballet|ballerina|mary|מרי|שטוח|שפיץ|flat/i},
  {id:'heels',name:'נעלי עקב',re:/עקב|heel|pump|slingback|סירה/i},
  {id:'sandals',name:'סנדלים וכפכפים',re:/סנדל|כפכ|slide|sandal|flip|mule|סליידס/i},
- {id:'sneakers',name:'סניקרס',re:/סניק|sneaker|trainer|נעלי ספורט/i},
+ {id:'slippers',name:'נעלי בית',re:/נעלי בית|slipper/i},
  {id:'other',name:'עוד נעליים',re:/./}
 ];
 const COLORS=[['שחור','#151515',/black|שחור/i],['חום','#5b3a24',/brown|choc|cocoa|java|coffee|חום|קפה/i],['קאמל','#a8692f',/camel|tan|cognac|קאמל|קוניאק/i],['בז׳','#d8c3a0',/beige|sand|taupe|בז|נוד|nude/i],['לבן','#f1efe9',/white|off.?white|cream|לבן|שמנת/i],['בורדו','#5e1a24',/burgundy|bordo|bordeaux|wine|בורדו/i],['אפור','#8a8a8a',/gr[ae]y|אפור/i],['כסוף','#c0c0c0',/silver|כסף|כסוף/i],['אדום','#b3202a',/red|אדום/i]];
@@ -191,13 +196,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ils=n=>{const r=Math.round(n*100)/100;return '₪'+r.toLocaleString('he-IL',r%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0})};
 const ilsR=n=>'₪'+Math.round(n).toLocaleString('he-IL');
 const sized=(u,w)=>u?u+(u.includes('?')?'&':'?')+'width='+w:'';
-const fmtCode=a=>a&&a.length===9?`${a.slice(0,4)}-${a.slice(4,7)}-${a.slice(7)}`:a||'';
+const fmtCode=a=>a&&/^\d{9}$/.test(a)?`${a.slice(0,4)}-${a.slice(4,7)}-${a.slice(7)}`:a||'';
 const norm=s=>String(s||'').toLowerCase().replace(/[׳'"`]/g,'').replace(/[-_.·]/g,' ');
 let mysize='';try{mysize=localStorage.getItem('pc-size')||''}catch(e){}
 
 let P=[],byId=new Map(),collectedAt=null;
 
 // ---------- data ----------
+// stable short ids for URLs: brand slug + hash of the cross-store key
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+const hid=k=>{let h=2166136261;for(const c of String(k)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
 function build(d){
  collectedAt=d.collectedAt;
  P=d.products.map(p=>{
@@ -210,17 +218,21 @@ function build(d){
   const imgs=[];
   for(const o of offers)(o.images?.length?o.images:o.image?[{src:o.image}]:[]).forEach((g,i)=>imgs.push({src:g.src,s:o.store,u:o.url,wh:g.white??-1,r:g.w&&g.h?g.w/g.h:.5,i}));
   imgs.sort((a,b)=>(b.wh-a.wh)||(b.r-a.r)||(a.i-b.i));
-  const model=p.model||(offers.map(o=>o.title).join(' ').match(/[A-Z][a-z]{2,}/)?.[0])||'Vagabond';
-  const sizes=[...new Set(offers.flatMap(o=>Object.keys(o.sizes||{})))].sort((a,b)=>a-b);
+  const brand=p.brand||'Other';
+  const heb=offers[0].title.replace(/[A-Za-z0-9'".&-]+/g,' ').replace(/\s+/g,' ').trim();
+  const model=p.model?String(p.model).replace(/\b\p{L}/gu,c=>c.toUpperCase()).replace(/\B\p{L}+/gu,w=>w.toLowerCase()):(heb||brand);
+  const unisex=/יוניסקס|unisex/i.test(text),gW=GENDER[0][2].test(text),gM=GENDER[1][2].test(text);
+  const gender=unisex||(gW&&gM)?'u':gW?'w':gM?'m':'u';
+  const sizes=[...new Set(offers.flatMap(o=>Object.keys(o.sizes||{})))].sort((a,b)=>sizeNum(a)-sizeNum(b));
   const minPrice=Math.min(...offers.map(o=>o.price));
   const maxList=Math.max(...offers.map(o=>o.listPrice||o.price));
-  const r={id:p.article,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
-   search:norm(['vagabond וגבונד',model,cat.name,col[0],fmtCode(p.article),p.article,text].join(' '))};
+  const r={id:slug(brand)+'-'+hid(p.key||p.article||brand+model),code:p.article,brand,gender,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
+   search:norm([brand,brand==='Vagabond'?'וגבונד':'',model,cat.name,col[0],fmtCode(p.article),p.article,text].join(' '))};
   return r;
  }).filter(Boolean);
  byId=new Map(P.map(p=>[p.id,p]));
- const all=new Set(P.flatMap(p=>p.sizes));
- $('mysize').innerHTML='<option value="">בחרי</option>'+SIZES.filter(s=>all.has(s)).map(s=>`<option${s===mysize?' selected':''}>${s}</option>`).join('');
+ const all=[...new Set(P.flatMap(p=>p.sizes))].sort((a,b)=>sizeNum(a)-sizeNum(b));
+ $('mysize').innerHTML='<option value="">בחרי</option>'+all.map(s=>`<option${s===mysize?' selected':''}>${s}</option>`).join('');
  $('foot').innerHTML=`המחירים והמלאי נאספים אוטומטית מ${Object.values(STORES).map(s=>s.name).join(', ')}, ומתעדכנים כל 6 שעות. עדכון אחרון: ${esc(new Date(collectedAt).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}))}.<br>בקרוב: ${PENDING.join(', ')}. ${esc(STORES.story.note)}. התמונות שייכות לחנויות שמהן נלקחו.`;
 }
 
@@ -238,10 +250,11 @@ function rank(p,size){
 }
 function bestFor(p,size){const r=rank(p,size);return r.inS[0]||null}
 const inStore=n=>(/^[A-Za-z0-9]/.test(n)?'ב-':'ב')+n;
+const fromStore=n=>(/^[A-Za-z0-9]/.test(n)?'מ-':'מ')+n;
 const nStores=p=>new Set(p.offers.map(o=>o.store)).size;
 
 // ---------- views ----------
-const img=(p,w)=>p.imgs[0]?`<img src="${esc(sized(p.imgs[0].src,w))}" alt="${esc('Vagabond '+p.model+' '+p.color)}" loading="lazy">`:'';
+const img=(p,w)=>p.imgs[0]?`<img src="${esc(sized(p.imgs[0].src,w))}" alt="${esc(p.brand+' '+p.model+' '+p.color)}" loading="lazy">`:'';
 function card(p){
  const b=mysize?bestFor(p,mysize):null;
  const price=b?b.total:p.minPrice;
@@ -249,7 +262,7 @@ function card(p){
  const av=!mysize?`<div class="av no">${nStores(p)>1?`ב-${nStores(p)} חנויות`:`${esc(inStore(STORES[p.offers[0].store].name))}`}</div>`
   :b?`<div class="av ok">במידה ${esc(mysize)}: הכי זול ${esc(inStore(b.st.name))}</div>`:`<div class="av no">אזל במידה ${esc(mysize)}</div>`;
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im">${disc>=10?`<span class="badge">עד ‎-${disc}%</span>`:''}${img(p,400)}</div>
- <div class="tx"><span class="brand">VAGABOND</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
+ <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
  <div class="pr"><b>${b?'':'החל מ-'}${ilsR(price)}</b>${b?`<span class="small">כולל משלוח</span>`:''}</div>${av}</div></a>`;
 }
 
@@ -272,7 +285,7 @@ function deals(){
 function dealCard(d){
  const {p,b}=d;
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im"><span class="badge">‎-${d.pct}%</span>${img(p,400)}</div>
- <div class="tx"><span class="brand">VAGABOND</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
+ <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(p.catName)} · ${esc(p.color||'—')}</span>
  <div class="pr"><b>${ils(b.total)}</b><s>${ils(d.list)}</s></div>
  <span class="save">חוסכת ${ilsR(d.save)} ${esc(inStore(b.st.name))}</span>
  ${d.gap>=20?`<span class="gap">פער של ${ilsR(d.gap)} בין החנויות</span>`:''}</div></a>`;
@@ -286,28 +299,34 @@ function dealsPage(){
  ${all.length?`<div class="grid">${all.map(dealCard).join('')}</div>`:`<p class="empty">אין כרגע מבצעים משמעותיים${mysize?` במידה ${esc(mysize)}`:''}. נסי מידה אחרת או חזרי מחר: המחירים מתעדכנים כל 6 שעות.</p>`}`;
 }
 
+const brandList=()=>{const m={};for(const p of P)m[p.brand]=(m[p.brand]||0)+1;return Object.entries(m).filter(([b])=>b!=='Other').sort((a,b)=>b[1]-a[1])};
 function home(){
  const counts=CATS.map(c=>({c,items:P.filter(p=>p.cat===c.id)})).filter(x=>x.items.length);
  const multi=P.filter(p=>nStores(p)>1).length;
  return `<section class="hero"><h1>מוצאים איפה הכי משתלם לקנות</h1>
  <p>בוחרים מוצר ומידה, ואנחנו בודקים בכל החנויות את המלאי, המבצעים והמשלוח, ומראים את המחיר הסופי הכי זול.</p>
  <div class="stats"><span><b>${P.length}</b> מוצרים</span><span><b>${Object.keys(STORES).length}</b> חנויות</span><span><b>${multi}</b> מוצרים שנמכרים בכמה חנויות</span></div></section>
- <div class="dept"><h2>נעליים</h2><span class="small">VAGABOND</span></div>
+ <div class="dept"><h2>נעליים</h2><span class="small">${new Set(P.map(p=>p.brand)).size} מותגים</span></div>
  <div class="cats">${counts.map(({c,items})=>{const rep=items.find(p=>p.imgs[0]&&p.imgs[0].wh>.8)||items.find(p=>p.imgs[0])||items[0];
   return `<a class="cat" href="#/c/${c.id}"><div class="im">${img(rep,360)}</div><div class="lb"><b>${esc(c.name)}</b><span>${items.length===1?'מוצר אחד':items.length+' מוצרים'}</span></div></a>`}).join('')}</div>
  ${(()=>{const d=deals().slice(0,4);return d.length?`<div class="dept"><h2>העסקאות הכי משתלמות${mysize?` במידה ${esc(mysize)}`:''}</h2><a class="small" href="#/deals">לכל ${deals().length} המבצעים</a></div><div class="grid">${d.map(dealCard).join('')}</div>`:''})()}
+ <div class="dept"><h2>מותגים</h2></div>
+ <div class="brands">${brandList().slice(0,24).map(([b,n])=>`<a class="chip" href="#/b/${encodeURIComponent(b)}">${esc(b)} <span class="small">${n}</span></a>`).join('')}</div>
  <div class="dept"><h2>נמכרים בכמה חנויות</h2><a class="small" href="#/c/all">לכל המוצרים</a></div>
  <div class="grid">${P.filter(p=>nStores(p)>1).slice(0,8).map(card).join('')}</div>`;
 }
 
-let sortBy='price',onlyMine=false;
+let sortBy='price',onlyMine=false,fBrand='',fGender='';
 function listing(title,items,crumbs){
- const shown=items.filter(p=>!onlyMine||!mysize||bestFor(p,mysize));
+ const brandsHere=[...new Set(items.map(p=>p.brand))].sort();
+ const shown=items.filter(p=>(!onlyMine||!mysize||bestFor(p,mysize))&&(!fBrand||p.brand===fBrand)&&(!fGender||p.gender===fGender||p.gender==='u'));
  const val=p=>{const b=mysize?bestFor(p,mysize):null;return b?b.total:p.minPrice};
  shown.sort(sortBy==='price'?(a,b)=>val(a)-val(b):sortBy==='disc'?(a,b)=>(b.maxList-b.minPrice)/b.maxList-(a.maxList-a.minPrice)/a.maxList:(a,b)=>nStores(b)-nStores(a));
  return `<nav class="crumbs"><a href="#/">ראשי</a>›${crumbs}</nav>
  <div class="bar"><h1>${esc(title)}</h1>
   <label class="chip"><input type="checkbox" id="onlyMine"${onlyMine?' checked':''}${mysize?'':' disabled'}> ${mysize?`רק מה שיש במידה ${esc(mysize)}`:'בחרי מידה למעלה כדי לסנן'}</label>
+  ${brandsHere.length>1?`<select id="fBrand" aria-label="מותג"><option value="">כל המותגים</option>${brandsHere.map(b=>`<option${b===fBrand?' selected':''}>${esc(b)}</option>`).join('')}</select>`:''}
+  <select id="fGender" aria-label="למי"><option value="">נשים וגברים</option><option value="w"${fGender==='w'?' selected':''}>נשים</option><option value="m"${fGender==='m'?' selected':''}>גברים</option></select>
   <select id="sort" aria-label="מיון"><option value="price"${sortBy==='price'?' selected':''}>הכי זול קודם</option><option value="disc"${sortBy==='disc'?' selected':''}>הנחה הכי גדולה</option><option value="stores"${sortBy==='stores'?' selected':''}>הכי הרבה חנויות</option></select>
   <span class="small">${shown.length} מוצרים</span></div>
  ${shown.length?`<div class="grid">${shown.map(card).join('')}</div>`:`<p class="empty">לא מצאנו מוצרים${mysize&&onlyMine?` במידה ${esc(mysize)}`:''}. נסי חיפוש אחר${onlyMine?' או בטלי את הסינון לפי מידה':''}.</p>`}`;
@@ -319,7 +338,7 @@ function why(q,list,size,i){
  parts.push(q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם');
  if(i===0){
   if(list.length===1)parts.push(size?`החנות היחידה שיש בה מידה ${size} במלאי כרגע`:'החנות היחידה שמוכרת את הדגם');
-  else{const d=list[1].total-q.total;parts.push(d>0.5?`זול ב-${ilsR(d)} מ${list[1].st.name}, ההצעה הבאה`:`אותו מחיר כמו ב${list[1].st.name}`);}
+  else{const d=list[1].total-q.total;parts.push(d>0.5?`זול ב-${ilsR(d)} ${fromStore(list[1].st.name)}, ההצעה הבאה`:`אותו מחיר כמו ב${list[1].st.name}`);}
  }else{const d=q.total-list[0].total;if(d>0.5)parts.push(`יקר ב-${ilsR(d)} מהזול ביותר`);else parts.push('אותו מחיר כמו הזול ביותר');
   if(!q.ship&&list[0].ship)parts.push('בלי דמי משלוח');}
  return parts.join(' · ');
@@ -329,7 +348,7 @@ let gi=0;
 function product(p){
  const size=p.sizes.includes(mysize)?mysize:'';
  const {inS,out}=rank(p,size);
- const sib=P.filter(x=>x.model===p.model&&x.cat===p.cat);
+ const sib=P.filter(x=>x.brand===p.brand&&x.model===p.model&&x.cat===p.cat);
  const sizeBtns=p.sizes.map(s=>{const n=p.offers.filter(o=>o.sizes[s]).length;return `<button type="button" data-size="${esc(s)}" aria-pressed="${s===size}" class="${n?'':'out'}" aria-label="מידה ${esc(s)}${n?'':', אזלה'}">${esc(s)}<small>${n?(n===1?'חנות 1':n+' חנויות'):'אזל'}</small></button>`}).join('');
  const g=Math.min(gi,Math.max(p.imgs.length-1,0));
  let deal;
@@ -339,14 +358,14 @@ function product(p){
   <div class="why"><b>למה כאן?</b> ${esc(why(b,inS,size,0))}</div><a class="buy" href="${esc(b.o.url)}" target="_blank" rel="noopener">לקנייה ${esc(inStore(b.st.name))} ←</a></div>`;}
  const rows=(size?inS.slice(1):inS).map((q,i)=>`<li><span class="n">${size?i+2:i+1}</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">${esc(size?why(q,inS,size,i+1):(q.disc?`מבצע של ${q.disc}% · `:'')+(q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם'))}</span></li>`).join('')
   +out.map(q=>`<li class="na"><span class="n">—</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">אזל במידה ${esc(size)}</span></li>`).join('');
- return `<nav class="crumbs"><a href="#/">ראשי</a>›<a href="#/c/${p.cat}">${esc(p.catName)}</a>›<span>Vagabond ${esc(p.model)}</span></nav>
+ return `<nav class="crumbs"><a href="#/">ראשי</a>›<a href="#/c/${p.cat}">${esc(p.catName)}</a>›<a href="#/b/${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>›<span>${esc(p.model)}</span></nav>
  <div class="pdp">
-  <div class="gal"><div class="main">${p.imgs[g]?`<img src="${esc(sized(p.imgs[g].src,900))}" alt="${esc('Vagabond '+p.model)}">`:''}</div>
+  <div class="gal"><div class="main">${p.imgs[g]?`<img src="${esc(sized(p.imgs[g].src,900))}" alt="${esc(p.brand+' '+p.model)}">`:''}</div>
    ${p.imgs.length>1?`<div class="thumbs">${p.imgs.map((x,i)=>`<button type="button" data-g="${i}" aria-pressed="${i===g}" aria-label="תמונה ${i+1}"><img src="${esc(sized(x.src,150))}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
    ${p.imgs[g]?`<div class="small" style="margin-top:6px">תמונה: ${esc(STORES[p.imgs[g].s].name)}</div>`:''}</div>
-  <div class="info"><span class="brand">VAGABOND</span><h1>${esc(p.model)} · ${esc(p.catName)}</h1>
-   <div class="meta">צבע: ${esc(p.color||'—')} · קוד דגם ${esc(fmtCode(p.id))} · נמכר ב-${nStores(p)} ${nStores(p)>1?'חנויות':'חנות'}</div>
-   ${sib.length>1?`<div class="swatches">${sib.map(x=>{const dup=sib.filter(y=>y.color===x.color).length>1;return `<a href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><i style="background:${esc(x.hex||'#ddd')}"></i>${esc(x.color||'צבע')}${dup?` <span class="small">${esc(fmtCode(x.id).slice(5))}</span>`:''}</a>`}).join('')}</div>`:''}
+  <div class="info"><span class="brand">${esc(p.brand.toUpperCase())}</span><h1>${esc(p.model)} · ${esc(p.catName)}</h1>
+   <div class="meta">צבע: ${esc(p.color||'—')}${p.code?` · קוד דגם ${esc(fmtCode(p.code))}`:''} · נמכר ב-${nStores(p)} ${nStores(p)>1?'חנויות':'חנות'}</div>
+   ${sib.length>1?`<div class="swatches">${sib.map(x=>{const dup=sib.filter(y=>y.color===x.color).length>1;return `<a href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><i style="background:${esc(x.hex||'#ddd')}"></i>${esc(x.color||'צבע')}${dup?` <span class="small">${esc(fmtCode(x.code||'').slice(5))}</span>`:''}</a>`}).join('')}</div>`:''}
    <div class="sizes"><h3>מידה</h3><div class="row">${sizeBtns}</div></div>
    ${deal}
    ${rows?`<h3 style="font-size:16px;margin-top:24px">${size?'שאר החנויות, מהזול ליקר':'המחירים בחנויות, כולל משלוח'}</h3><ol class="rank">${rows}</ol>`:''}
@@ -363,16 +382,17 @@ function route(){
  const h=decodeURIComponent(location.hash.slice(1)||'/');
  const [,kind,arg]=h.split('/');
  let html;
- if(kind==='c'){const c=CATS.find(c=>c.id===arg);const items=c?P.filter(p=>p.cat===c.id):P;html=listing(c?c.name:'כל הנעליים',items,`<span>${esc(c?c.name:'כל הנעליים')}</span>`);}
+ if(kind==='b'){const items=P.filter(p=>p.brand===arg);html=listing(arg,items,`<span>${esc(arg)}</span>`);}
+ else if(kind==='c'){const c=CATS.find(c=>c.id===arg);const items=c?P.filter(p=>p.cat===c.id):P;html=listing(c?c.name:'כל הנעליים',items,`<span>${esc(c?c.name:'כל הנעליים')}</span>`);}
  else if(kind==='s'){$('q').value=arg||'';html=listing(`תוצאות עבור "${arg}"`,searchItems(arg||''),`<span>חיפוש</span>`);}
  else if(kind==='p'&&byId.has(arg)){html=product(byId.get(arg));}
  else if(kind==='deals'){html=dealsPage();}
  else html=home();
  $('app').innerHTML=html;
- document.title=kind==='p'&&byId.has(arg)?`Vagabond ${byId.get(arg).model} – איפה הכי זול`:'איפה הכי זול – השוואת מחיר סופי';
+ document.title=kind==='p'&&byId.has(arg)?`${byId.get(arg).brand} ${byId.get(arg).model} – איפה הכי זול`:'איפה הכי זול – השוואת מחיר סופי';
 }
 let lastHash='';
-addEventListener('hashchange',()=>{gi=0;route();if(location.hash!==lastHash)scrollTo(0,0);lastHash=location.hash});
+addEventListener('hashchange',()=>{gi=0;fBrand='';route();if(location.hash!==lastHash)scrollTo(0,0);lastHash=location.hash});
 
 // ---------- interactions ----------
 document.addEventListener('click',e=>{
@@ -383,6 +403,8 @@ document.addEventListener('change',e=>{
  if(e.target.id==='mysize')setSize(e.target.value);
  if(e.target.id==='onlyMine'){onlyMine=e.target.checked;route()}
  if(e.target.id==='sort'){sortBy=e.target.value;route()}
+ if(e.target.id==='fBrand'){fBrand=e.target.value;route()}
+ if(e.target.id==='fGender'){fGender=e.target.value;route()}
  if(e.target.id==='dealSort'){dealSort=e.target.value;route()}
 });
 function setSize(s){mysize=s;try{localStorage.setItem('pc-size',s)}catch(e){}$('mysize').value=s;route()}
@@ -397,7 +419,7 @@ function suggest(){
  hits=[...cats.slice(0,4),...prods,{t:'s',v}];act=0;
  sg.innerHTML=hits.map((h,i)=>{const a=`role="option" id="o${i}" data-i="${i}" aria-selected="${i===act}"`;
   if(h.t==='c')return `<li ${a}><span class="th">${img(P.find(p=>p.cat===h.c.id&&p.imgs[0])||{imgs:[]},120)}</span><span><b>${esc(h.c.name)}</b><small>נעליים</small></span><span class="kind">קטגוריה</span></li>`;
-  if(h.t==='p'){const b=mysize?bestFor(h.p,mysize):null;return `<li ${a}><span class="th">${img(h.p,120)}</span><span>Vagabond ${esc(h.p.model)}<small>${esc(h.p.catName)} · ${esc(h.p.color)}</small></span><span class="kind">${b?ilsR(b.total):'מ-'+ilsR(h.p.minPrice)}</span></li>`}
+  if(h.t==='p'){const b=mysize?bestFor(h.p,mysize):null;return `<li ${a}><span class="th">${img(h.p,120)}</span><span>${esc(h.p.brand)} ${esc(h.p.model)}<small>${esc(h.p.catName)} · ${esc(h.p.color)}</small></span><span class="kind">${b?ilsR(b.total):'מ-'+ilsR(h.p.minPrice)}</span></li>`}
   return `<li ${a}><span class="th"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b6358" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span>כל התוצאות עבור "${esc(h.v)}"<small>${searchItems(h.v).length} מוצרים</small></span></li>`}).join('');
  sg.hidden=false;q.setAttribute('aria-expanded','true');q.setAttribute('aria-activedescendant','o0');
 }

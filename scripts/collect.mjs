@@ -34,12 +34,15 @@ for (const [id, s] of Object.entries(STORES)) {
   console.log(id, report[id]);
 }
 // Keep every Vagabond shoe with a style code; the site shows where each is sold, even if only in one store.
-const products = matchOffers(offers).filter(p => p.article);
+const products = matchOffers(offers).filter(p => p.article || p.model);
 if (!products.length) { console.error('No matched products; keeping site without live data'); process.exit(0); }
-const jobs = products.flatMap(p => p.offers.flatMap(o => o.images || []));
-for (let i = 0; i < jobs.length; i += 8) await Promise.all(jobs.slice(i, i + 8).map(async g => { g.white = await whiteBorder(g.src); }));
+const jobs = products.flatMap(p => p.offers.flatMap(o => (o.images || []).slice(0, 3)));
+for (let i = 0; i < jobs.length; i += 16) await Promise.all(jobs.slice(i, i + 16).map(async g => { g.white = await whiteBorder(g.src); }));
+const brands = {}; for (const p of products) brands[p.brand] = (brands[p.brand] || 0) + 1;
+console.log('brands', JSON.stringify(Object.entries(brands).sort((a, b) => b[1] - a[1]).slice(0, 30)));
 console.log(`scored ${jobs.length} photos`);
 await mkdir('site/data', { recursive: true });
+for (const p of products) for (const o of p.offers) { delete o.seenAt; delete o.image; }
 await writeFile('site/data/products.json', JSON.stringify({ collectedAt: new Date().toISOString(), report, products }));
 const multi = products.filter(p => new Set(p.offers.map(o => o.store)).size > 1).length;
 console.log(`${offers.length} offers, ${products.length} products, ${multi} in 2+ stores`);
