@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>comprè – המחיר הסופי הכי זול לנעליים</title>
-<meta name="description" content="comprè משווה את המחיר הסופי של נעליים בחנויות בישראל, כולל מבצעים, משלוח ומלאי במידה שלך.">
+<title>Comprè – המחיר הסופי הכי זול לנעליים</title>
+<meta name="description" content="Comprè משווה את המחיר הסופי של נעליים בחנויות בישראל, כולל מבצעים, משלוח ומלאי במידה שלכם.">
 <meta name="description" content="משווים מחיר סופי לנעליים בין חנויות: מלאי לפי מידה, מבצעים ומשלוח. מוצאים איפה הכי משתלם לקנות.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Design language: comprè (boutique) (boutique). Tokens mirror project/tokens.json there. */
+/* Design language: Comprè (boutique) (boutique). Tokens mirror project/tokens.json there. */
 :root{color-scheme:light;
 --surface:#f6f1ea;--surface-raised:#fbf8f3;--surface-sunk:#ede6dc;--ink:#1c1a17;--ink-muted:#6b6358;--ink-faint:#9a9187;--on-ink:#f6f1ea;--on-ink-muted:#c9c0b4;
 --line:#e3dbd0;--line-strong:#cfc4b5;--olive:#4a5a3c;--olive-tint:#e4e6da;--sale:#8e2f25;--focus:#4a5a3c;
@@ -285,15 +285,15 @@ main{min-height:60vh}
 
 <header class="top">
  <div class="wrap">
-  <a class="logo" href="#/" lang="it" dir="ltr" aria-label="comprè, לעמוד הראשי">compr<span>è</span></a>
+  <a class="logo" href="#/" lang="it" dir="ltr" aria-label="Comprè, לעמוד הראשי">Compr<span>è</span></a>
   <div class="sbox" role="search">
    <label for="q" class="small" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">חיפוש</label>
-   <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" placeholder="חפשי מוצר, דגם או מותג, למשל: blanca vagabond" autocomplete="off">
+   <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" placeholder="חפשו מוצר, דגם או מותג, למשל: blanca vagabond" autocomplete="off">
    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b6358" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
    <ul id="sugg" role="listbox" hidden></ul>
   </div>
   <label class="mysize">המידה שלי
-   <select id="mysize" aria-label="המידה שלי"><option value="">בחרי</option></select>
+   <select id="mysize" aria-label="המידה שלי"><option value="">בחרו</option></select>
   </label>
  </div>
  <nav class="mainnav" id="mainnav" aria-label="תפריט ראשי"></nav>
@@ -303,9 +303,9 @@ main{min-height:60vh}
 
 
 <footer class="wrap foot">
- <nav class="footnav" aria-label="מידע על האתר"><a class="logo sm" href="#/" lang="it" dir="ltr">compr<span>è</span></a><a href="#/about">אודות comprè</a><a href="#/how">איך מחשבים את המחיר</a><a href="#/privacy">פרטיות</a><a href="#/terms">תנאי שימוש</a><a href="#/contact">יצירת קשר</a></nav>
+ <nav class="footnav" aria-label="מידע על האתר"><a class="logo sm" href="#/" lang="it" dir="ltr">Compr<span>è</span></a><a href="#/about">אודות Comprè</a><a href="#/how">איך מחשבים את המחיר</a><a href="#/privacy">פרטיות</a><a href="#/terms">תנאי שימוש</a><a href="#/contact">יצירת קשר</a></nav>
  <div id="foot"></div>
- <div class="small" style="margin-top:12px">© 2026 comprè</div>
+ <div class="small" style="margin-top:12px">© 2026 Comprè</div>
 </footer>
 
 <script>
@@ -372,7 +372,7 @@ const inAud=p=>{
 // sizes offered in "my size" follow the tab
 const sizeFits=s=>{const n=sizeNum(s);return !aud?true:aud[0]==='k'?n<=38:aud==='w'?n>=34&&n<=43:n>=38};
 function sizeOptions(){const all=[...new Set(P.filter(inAud).flatMap(p=>p.sizes))].filter(sizeFits).sort((a,b)=>sizeNum(a)-sizeNum(b));
- $('mysize').innerHTML='<option value="">בחרי</option>'+all.map(s=>`<option${s===mysize?' selected':''}>${esc(s)}</option>`).join('');}
+ $('mysize').innerHTML='<option value="">בחרו</option>'+all.map(s=>`<option${s===mysize?' selected':''}>${esc(s)}</option>`).join('');}
 // Categories per audience: one with fewer than 3 models folds into its broader parent.
 const PARENT={'tall-boots':'boots','ankle-boots':'boots',running:'sneakers',outdoor:'sneakers',heels:'flats',flats:'loafers',loafers:'other',slides:'sandals',sandals:'other',slippers:'other',sneakers:'other',boots:'other'};
 let catView=new Map(),catViewFor=null;
@@ -494,7 +494,7 @@ function dealCard(d){
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im"><span class="badge">‎-${d.pct}%</span>${img(p,400)}</div>
  <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(catName(effCat(p)))}${p.color?' · '+esc(p.color):''}</span>
  <div class="pr"><b>${ils(b.total)}</b><s>${ilsR(d.list)}</s></div>
- <span class="save">חוסכת ${ilsR(d.save)} ${esc(inStore(b.st.name))}</span>
+ <span class="save">חוסכים ${ilsR(d.save)} ${esc(inStore(b.st.name))}</span>
  ${d.gap>=20?`<span class="gap">פער של ${ilsR(d.gap)} בין החנויות</span>`:''}${p.fam.length>1?`<span class="small">${p.fam.length} צבעים</span>`:''}</div></a>`;
 }
 function dealsPage(){
@@ -503,7 +503,7 @@ function dealsPage(){
  <div class="bar"><h1>העסקאות הכי משתלמות${esc(audName())}</h1>
   <select id="dealSort" aria-label="מיון"><option value="save"${dealSort==='save'?' selected':''}>הכי הרבה שקלים בחיסכון</option><option value="pct"${dealSort==='pct'?' selected':''}>אחוז ההנחה הכי גבוה</option><option value="gap"${dealSort==='gap'?' selected':''}>הפער הכי גדול בין חנויות</option></select>
   <span class="small">${all.length} מבצעים${mysize?` במידה ${esc(mysize)}`:''} · מחיר סופי כולל משלוח</span></div>
- ${all.length?`<div class="grid">${all.map(dealCard).join('')}</div>`:`<p class="empty">אין כרגע מבצעים משמעותיים${mysize?` במידה ${esc(mysize)}`:''}. נסי מידה אחרת או חזרי מחר: המחירים מתעדכנים כל 6 שעות.</p>`}`;
+ ${all.length?`<div class="grid">${all.map(dealCard).join('')}</div>`:`<p class="empty">אין כרגע מבצעים משמעותיים${mysize?` במידה ${esc(mysize)}`:''}. נסו מידה אחרת או חזרי מחר: המחירים מתעדכנים כל 6 שעות.</p>`}`;
 }
 
 const brandList=()=>{const m={};for(const p of P.filter(inAud))m[p.brand]=(m[p.brand]||0)+1;return Object.entries(m).filter(([b])=>b!=='Other').sort((a,b)=>b[1]-a[1])};
@@ -516,9 +516,9 @@ function home(){
  const items=P.filter(inAud);
  const d=deals();
  const rail=(title,href,link,cards)=>cards.length?`<section class="rail"><div class="railh"><h2>${title}</h2>${href?`<a href="${href}">${link}</a>`:''}</div><div class="grid">${cards.join('')}</div></section>`:'';
- return `<h1 class="sr">comprè – השוואת מחיר סופי לנעליים</h1>
+ return `<h1 class="sr">Comprè – השוואת מחיר סופי לנעליים</h1>
  ${catTiles(items)}
- <div class="promise"><span><b>מחיר סופי</b> כולל משלוח</span><span><b>רק במידה שלך</b> במלאי</span><span><b>${Object.keys(STORES).length} חנויות</b> במקום אחד</span></div>
+ <div class="promise"><span><b>מחיר סופי</b> כולל משלוח</span><span><b>רק במידה שלכם</b> במלאי</span><span><b>${Object.keys(STORES).length} חנויות</b> במקום אחד</span></div>
  ${rail(`העסקאות הכי משתלמות${mysize?` במידה ${esc(mysize)}`:''}`,'#/deals',`לכל ${d.length} המבצעים`,d.slice(0,8).map(dealCard))}
  <section class="rail"><div class="railh"><h2>מותגים מובילים</h2><a href="#/brands">לכל המותגים</a></div>
  <div class="brands">${brandList().slice(0,18).map(([b,n])=>`<a class="chip" href="#/b/${encodeURIComponent(b)}">${esc(b)}</a>`).join('')}</div></section>
@@ -561,7 +561,7 @@ function listing(title,items,crumbs,catId){
   <div class="sideh"><b>סינון לפי</b>${nAct?`<button type="button" class="clearf" id="clearF">נקה הכל</button>`:''}<button type="button" class="xclose" id="closeF" aria-label="סגירת הסינון">✕</button></div>
   ${grp('price','מחיר',`<div class="price"><label>מ-<input type="number" inputmode="numeric" min="0" id="pMin" value="${esc(pMin)}" placeholder="0"></label><label>עד <input type="number" inputmode="numeric" min="0" id="pMax" value="${esc(pMax)}" placeholder="∞"></label></div>
    <div class="fr">${[[0,200],[200,400],[400,700],[700,'']].map(([a,b])=>`<button type="button" class="fchip" data-prange="${a}-${b}" aria-pressed="${String(pMin)===String(a)&&String(pMax)===String(b)}">${b===''?`מעל ${a}`:a?`${a}–${b}`:`עד ${b}`} ₪</button>`).join('')}</div>${mysize?`<p class="small">מחיר סופי במידה ${esc(mysize)}, כולל משלוח</p>`:''}`)}
-  ${grp('size','מידה',sizesHere.length?`<div class="szs">${sizesHere.map(z=>`<button type="button" data-fsize="${esc(z)}" aria-pressed="${z===mysize&&onlyMine}">${esc(z)}</button>`).join('')}</div><p class="small">מציגים רק מה שיש במלאי במידה שבחרת.</p>`:'')}
+  ${grp('size','מידה',sizesHere.length?`<div class="szs">${sizesHere.map(z=>`<button type="button" data-fsize="${esc(z)}" aria-pressed="${z===mysize&&onlyMine}">${esc(z)}</button>`).join('')}</div><p class="small">מציגים רק מה שיש במלאי במידה שבחרתם.</p>`:'')}
   ${saleN||fSale?grp('sale','מבצעים',check('fsale','1',fSale,'רק פריטים במבצע',saleN)):''}
   ${brandsHere.length>1||fBrand.size?grp('brand','מותג',`${brandsHere.length>8?`<input type="search" class="bq" id="brandQ" value="${esc(brandQ)}" placeholder="חיפוש מותג" aria-label="חיפוש מותג">`:''}<div class="cklist">${bl.map(([b,n])=>check('fbrand',b,fBrand.has(b),`<span dir="ltr">${esc(b)}</span>`,n)).join('')||'<p class="small">אין מותג כזה</p>'}</div>`):''}
   ${colorsHere.length?grp('color','צבע',`<div class="sws">${colorsHere.map(([k,n])=>`<button type="button" data-fcolor="${esc(k)}" aria-pressed="${fColor.has(k)}" title="${esc(k)} (${n})"><i style="background:${hex(k)}"></i><span>${esc(k)}</span></button>`).join('')}</div>`):''}
@@ -601,7 +601,7 @@ function product(p){
  const sizeBtns=p.sizes.map(s=>{const n=p.offers.filter(o=>o.sizes[s]).length;return `<button type="button" data-size="${esc(s)}" aria-pressed="${s===size}" class="${n?'':'out'}" aria-label="מידה ${esc(s)}${n?'':', אזלה'}">${esc(s)}<small>${n?(n===1?'חנות 1':n+' חנויות'):'אזל'}</small></button>`}).join('');
  const g=Math.min(gi,Math.max(p.imgs.length-1,0));
  let deal;
- if(!size)deal=`<div class="pick"><b>בחרי מידה</b> ונראה לך מיד איפה הכי משתלם לקנות. ${p.offers.length>1?`כרגע המחיר נע בין ${ilsR(Math.min(...p.offers.map(o=>quote(o).total)))} ל-${ilsR(Math.max(...p.offers.map(o=>quote(o).total)))} כולל משלוח.`:''}</div>`;
+ if(!size)deal=`<div class="pick"><b>בחרו מידה</b> ונראה לכם מיד איפה הכי משתלם לקנות. ${p.offers.length>1?`כרגע המחיר נע בין ${ilsR(Math.min(...p.offers.map(o=>quote(o).total)))} ל-${ilsR(Math.max(...p.offers.map(o=>quote(o).total)))} כולל משלוח.`:''}</div>`;
  else if(!inS.length)deal=`<div class="pick"><b>מידה ${esc(size)} אזלה בכל החנויות.</b> ${p.sizes.filter(s=>p.offers.some(o=>o.sizes[s])).length?`יש במלאי מידות: ${p.sizes.filter(s=>p.offers.some(o=>o.sizes[s])).join(', ')}.`:''}${sib.length>1?' אולי צבע אחר יתאים, ראי למעלה.':''}</div>`;
  else{const b=inS[0];deal=`<div class="best"><div class="lab">הכי משתלם במידה ${esc(size)}</div><div class="price">${ils(b.total)}</div><div class="store">${esc(inStore(b.st.name))}</div>
   <div class="why"><b>למה כאן?</b> ${esc(why(b,inS,size,0))}</div><a class="buy" href="${esc(b.o.url)}" target="_blank" rel="noopener">לקנייה ${esc(inStore(b.st.name))} ←</a></div>`;}
@@ -618,7 +618,7 @@ function product(p){
    <div class="colpanel" id="colPanel"${showCols?'':' hidden'}>${sib.map(x=>{const xb=size?bestFor(x,size):null;return `<a class="ctile" href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><span class="im">${img(x,160)}</span><span class="cl">${esc(x.color||'צבע '+(sib.indexOf(x)+1))}</span><span class="cp">${xb?ilsR(xb.total):size?'אזל במידה '+esc(size):'מ-'+ilsR(x.minPrice)}</span></a>`}).join('')}</div>`:''}
    <div class="sizes"><h3>מידה</h3><div class="row">${sizeBtns}</div></div>
    ${deal}
-   ${BOT?(size?`<a class="alertbtn" href="https://t.me/${BOT}?start=${esc(p.id)}_${esc(encSize(size))}" target="_blank" rel="noopener">🔔 התראה בטלגרם כשיש מבצע במידה ${esc(size)}</a>`:`<p class="small" style="margin-top:12px">🔔 בחרי מידה כדי לקבל התראה בטלגרם כשיש מבצע.</p>`):''}
+   ${BOT?(size?`<a class="alertbtn" href="https://t.me/${BOT}?start=${esc(p.id)}_${esc(encSize(size))}" target="_blank" rel="noopener">🔔 התראה בטלגרם כשיש מבצע במידה ${esc(size)}</a>`:`<p class="small" style="margin-top:12px">🔔 בחרו מידה כדי לקבל התראה בטלגרם כשיש מבצע.</p>`):''}
    ${rows?`<h3 style="font-size:16px;margin-top:24px">${size?'שאר החנויות, מהזול ליקר':'המחירים בחנויות, כולל משלוח'}</h3><ol class="rank">${rows}</ol>`:''}
   </div></div>`;
 }
@@ -633,41 +633,40 @@ function searchItems(q){
 // Business details. CONTACT is the public email; empty shows a note instead.
 const CONTACT='shanida136@gmail.com';
 const PAGES={
- about:{t:'אודות comprè',h:()=>`<p class="lead">אני חובבת אופנה מושבעת, וקניות אונליין הן חלק מהיום-יום שלי. אבל אני גם צרכנית חכמה: חשוב לי להיראות טוב, ולא פחות מזה, לדעת שלא שילמתי שקל יותר ממה שצריך.</p>
-  <p>אז מצאתי את עצמי גוללת שעות בכמה אתרים במקביל. מכניסה מוצר לסל, מגלה שהמידה שלי אזלה, עוברת לאתר הבא, מגלה שאין שם משלוח חינם, וחוזר חלילה. הכול רק כדי לקנות במחיר הכי משתלם.</p>
-  <p>מכאן נולדה <span lang="it" dir="ltr">comprè</span>: מקום אחד שעושה את כל הבדיקה הזו בשבילך, ומראה בכמה שניות איפה הכי משתלם לקנות, במידה שלך, כולל מבצעים ומשלוח.</p>
-  <h2>נעים להכיר</h2>
-  <p>אני שני סימון. שירתתי 7 שנים ביחידה 8200 בתפקידים טכנולוגיים, ויש לי תואר במערכות מידע. היום אני עוסקת באופנה, ו-<span lang="it" dir="ltr">comprè</span> היא המקום שבו שני העולמות שלי נפגשים: האהבה לאופנה והיכולת לבנות טכנולוגיה שעושה סדר.</p>
-  <h2>מה תמצאי כאן</h2>
-  <ul>
-  <li><b>מחיר סופי, לא מחיר מדבקה.</b> כולל מבצע ודמי משלוח, בדיוק כמו שתשלמי בקופה.</li>
-  <li><b>רק מה שיש במידה שלך.</b> בוחרים מידה פעם אחת, ורואים רק חנויות שאפשר באמת לקנות בהן.</li>
-  <li><b>הסבר ליד כל מחיר.</b> למה דווקא שם: מבצע, משלוח חינם, או כמה זה זול יותר מהחנות הבאה.</li>
-  <li><b>התראה כשמשתלם.</b> מחכה לדגם מסוים? נודיע לך כשהוא יורד במחיר במידה שלך.</li>
-  </ul>
+ about:{t:'אודות Comprè',h:()=>`<p class="lead">Comprè משווה את המחיר הסופי של מוצרים בין חנויות בישראל, כדי שתדעו בדיוק איפה הכי משתלם לקנות.</p>
+  <h2>איך זה עובד</h2>
+  <ol>
+  <li><b>מחפשום מוצר.</b> לפי שם, דגם, מותג או קטגוריה.</li>
+  <li><b>בוחרים את מה שחשוב לכם.</b> מידה, צבע או נפח אחסון.</li>
+  <li><b>רואים איפה הכי זול.</b> מחיר סופי כולל מבצעים ומשלוח, רק בחנויות שיש בהן מלאי, עם הסבר קצר ליד כל מחיר.</li>
+  </ol>
+  <h2>מה משווים</h2>
+  <p>התחלנו בנעליים: היום אנחנו משווים בין ${Object.values(STORES).map(s=>s.name).join(', ')}. בקרוב מצטרפים מוצרי חשמל ואלקטרוניקה, כמו מכונות קפה, מכונות כביסה וטלפונים.</p>
   <h2>הוגנים עד הסוף</h2>
-  <p>הדירוג נקבע לפי המחיר הסופי בלבד, ואף חנות לא יכולה לשלם כדי להופיע ראשונה. בחלק מהחנויות ייתכן שנקבל עמלה קטנה כשקונים דרך הקישור שלנו. כך השירות נשאר חינם, בלי לשנות את המחיר שלך או את סדר התוצאות.</p>
-  <h2>החנויות שלנו</h2>
-  <p>היום אנחנו משווים בין ${Object.values(STORES).map(s=>s.name).join(', ')}, ומצרפים עוד כל הזמן. חסרה לך חנות? <a href="#/contact">ספרי לי</a>.</p>
+  <p>הדירוג נקבע לפי המחיר הסופי בלבד, ואף חנות לא יכולה לשלם כדי להופיע ראשונה. בחלק מהחנויות ייתכן שנקבל עמלה קטנה כשקונים דרך הקישור שלנו. כך השירות נשאר חינם, בלי לשנות את המחיר שלכם או את סדר התוצאות.</p>
+  <h2>הסיפור שלנו</h2>
+  <p>אני אוהבת לקנות אונליין, ואני גם צרכנית שחשוב לה לדעת שלא שילמה שקל יותר ממה שצריך. אז מצאתי את עצמי פותחת עשרות לשוניות: מכניסה מוצר לסל, מגלה שהוא אזל, עוברת לאתר הבא, מגלה שהמשלוח לא בחינם, וחוזר חלילה.</p>
+  <p>Comprè נולדה כדי לעשות את כל הבדיקה הזו במקום אחד, בכמה שניות.</p>
+  <p><b>נעים להכיר, אני שני סימון.</b> שירתתי 7 שנים ביחידה 8200 בתפקידים טכנולוגיים, ויש לי תואר במערכות מידע. Comprè היא המקום שבו האהבה שלי לקניות פוגשת את היכולת לבנות טכנולוגיה שעושה סדר.</p>
   <h2>רוצים לעבוד איתנו?</h2>
-  <p>יש לכם רעיון לשיפור? אתם עסק שרוצה להופיע ב-<span lang="it" dir="ltr">comprè</span>? אשמח לשמוע.</p>
-  <p><a class="buy" href="mailto:${CONTACT}?subject=${encodeURIComponent('פנייה מאתר comprè')}">כתבו לי: ${CONTACT}</a></p>`},
- how:{t:'איך מחשבים את המחיר',h:()=>`<p class="lead">המחיר שמופיע הוא מה שתשלמי בפועל עד הבית, לא מחיר המדבקה.</p>
+  <p>יש לכם רעיון לשיפור? אתם עסק שרוצה להופיע ב-Comprè? נשמח לשמוע.</p>
+  <p><a class="buy" href="mailto:${CONTACT}?subject=${encodeURIComponent('פנייה מאתר Comprè')}">כתבו לנו: ${CONTACT}</a></p>`},
+ how:{t:'איך מחשבים את המחיר',h:()=>`<p class="lead">המחיר שמופיע הוא מה שתשלמו בפועל עד הבית, לא מחיר המדבקה.</p>
   <h2>מה נכנס לחישוב</h2><ul>
   <li><b>מחיר המוצר בחנות</b>, כולל מבצע שמופיע באתר החנות.</li>
   <li><b>דמי משלוח</b> לפי המדיניות של כל חנות, כולל סף למשלוח חינם.</li>
-  <li><b>מלאי במידה שבחרת</b>: חנות שאזלה בה המידה לא מדורגת.</li>
+  <li><b>מלאי במידה שבחרתם</b>: חנות שאזלה בה המידה לא מדורגת.</li>
   <li><b>מסים ומכס</b> בהזמנה מחו"ל, לפי כללי היבוא האישי, כשחנויות כאלה מצטרפות.</li></ul>
   <h2>מועדוני לקוחות וקופונים</h2><p>כשיש למועדון הנחה קבועה וידועה, נציג גם את המחיר לחברי המועדון בנפרד. קופונים אישיים לא נכללים.</p>
   <h2>כל כמה זמן זה מתעדכן</h2><p>המחירים והמלאי מתעדכנים אוטומטית כמה פעמים ביום. מחירים בחנויות יכולים להשתנות בכל רגע, ולכן המחיר הקובע הוא תמיד המחיר באתר החנות בזמן הקנייה.</p>`},
- privacy:{t:'מדיניות פרטיות',h:()=>`<p class="lead">אין צורך להירשם כדי להשתמש ב-comprè, ואנחנו לא מבקשים פרטים אישיים.</p>
-  <h2>מה נשמר אצלך בדפדפן</h2><p>המידה שבחרת והלשונית (נשים, גברים, ילדים) נשמרות בדפדפן שלך בלבד, כדי שלא תצטרכי לבחור אותן שוב. הן לא נשלחות אלינו. אפשר למחוק אותן דרך ניקוי נתוני האתר בדפדפן.</p>
-  <h2>התראות בטלגרם</h2><p>אם ביקשת התראה על מבצע, נשמרים מזהה הצ'אט שלך בטלגרם, הדגם והמידה שביקשת. אנחנו משתמשים בהם רק כדי לשלוח לך את ההתראות. כדי להפסיק ולמחוק אותם, שלחי לבוט <b>/stop all</b>.</p>
-  <h2>מעבר לחנויות</h2><p>כשאת לוחצת על קישור לחנות, את עוברת לאתר שלה, והמדיניות שלה חלה שם. ייתכן שהקישור יכלול סימון שמזהה שהגעת מ-comprè.</p>
+ privacy:{t:'מדיניות פרטיות',h:()=>`<p class="lead">אין צורך להירשם כדי להשתמש ב-Comprè, ואנחנו לא מבקשים פרטים אישיים.</p>
+  <h2>מה נשמר אצלכם בדפדפן</h2><p>המידה שבחרתם והלשונית (נשים, גברים, ילדים) נשמרות בדפדפן שלכם בלבד, כדי שלא תצטרכו לבחור אותן שוב. הן לא נשלחות אלינו. אפשר למחוק אותן דרך ניקוי נתוני האתר בדפדפן.</p>
+  <h2>התראות בטלגרם</h2><p>אם ביקשתם התראה על מבצע, נשמרים מזהה הצ'אט שלכם בטלגרם, הדגם והמידה שביקשתם. אנחנו משתמשים בהם רק כדי לשלוח לכם את ההתראות. כדי להפסיק ולמחוק אותם, שלחו לבוט <b>/stop all</b>.</p>
+  <h2>מעבר לחנויות</h2><p>כשלוחצים על קישור לחנות, עוברים לאתר שלה, והמדיניות שלה חלה שם. ייתכן שהקישור יכלול סימון שמזהה שהגעתם מ-Comprè.</p>
   <h2>אחסון</h2><p>האתר מאוחסן אצל ספק אחסון שעשוי לשמור רישומי גישה טכניים, כמו כתובת IP, לצורכי אבטחה. אנחנו לא משתמשים בעוגיות פרסום ולא מוכרים מידע.</p>
   <h2>שאלות</h2><p>${CONTACT?`לכל שאלה: <a href="mailto:${CONTACT}">${CONTACT}</a>`:'אפשר לפנות אלינו דרך עמוד <a href="#/contact">יצירת קשר</a>.'}</p>
   <p class="upd">עודכן לאחרונה: דצמבר 2026</p>`},
- terms:{t:'תנאי שימוש',h:()=>`<p class="lead">comprè הוא שירות השוואת מחירים. אנחנו לא מוכרים מוצרים.</p><ul>
+ terms:{t:'תנאי שימוש',h:()=>`<p class="lead">Comprè הוא שירות השוואת מחירים. אנחנו לא מוכרים מוצרים.</p><ul>
   <li>הקנייה עצמה, התשלום, המשלוח, ההחזרות והאחריות הם בין הקונה לבין החנות.</li>
   <li>המחירים, המבצעים והמלאי נאספים אוטומטית ועשויים להשתנות או להתעדכן באיחור. המחיר הקובע הוא המחיר באתר החנות בזמן הקנייה.</li>
   <li>אנחנו עושים מאמץ להתאים בין אותו דגם בחנויות שונות, אבל כדאי לוודא בעמוד החנות שהדגם, הצבע והמידה הם מה שחיפשת.</li>
@@ -677,7 +676,7 @@ const PAGES={
  contact:{t:'יצירת קשר',h:()=>`<p class="lead">נשמח לשמוע: שאלות, טעויות במחיר, חנות שחסרה, או שיתוף פעולה.</p>
   ${CONTACT?`<p><b>מייל:</b> <a href="mailto:${CONTACT}">${CONTACT}</a></p>`:'<p><b>מייל:</b> כתובת המייל תתפרסם כאן בקרוב.</p>'}
   ${BOT?`<p><b>התראות על מבצעים:</b> <a href="https://t.me/${BOT}" target="_blank" rel="noopener">@${BOT}</a> בטלגרם.</p>`:''}
-  <h2>לחנויות ולמותגים</h2><p>רוצים שהמוצרים שלכם יופיעו ב-comprè, או לשלוח לנו קובץ מוצרים רשמי? נשמח לדבר${CONTACT?` ב-<a href="mailto:${CONTACT}">${CONTACT}</a>`:''}.</p>`}
+  <h2>לחנויות ולמותגים</h2><p>רוצים שהמוצרים שלכם יופיעו ב-Comprè, או לשלוח לנו קובץ מוצרים רשמי? נשמח לדבר${CONTACT?` ב-<a href="mailto:${CONTACT}">${CONTACT}</a>`:''}.</p>`}
 };
 function infoPage(k){return `<nav class="crumbs"><a href="#/">ראשי</a>›<span>${esc(PAGES[k].t)}</span></nav><article class="page"><h1>${esc(PAGES[k].t)}</h1>${PAGES[k].h()}</article>`}
 function route(){
@@ -696,7 +695,7 @@ function route(){
  $('mainnav').innerHTML=navBar();
  document.querySelectorAll('details[data-fg]').forEach(d=>{if(d.dataset.fg in fgOpen)d.open=fgOpen[d.dataset.fg]});
  document.body.classList.toggle('lock',showF&&!!document.getElementById('fPanel'));
- document.title=kind==='p'&&byId.has(arg)?`${byId.get(arg).brand} ${byId.get(arg).model} – comprè`:PAGES[kind]?`${PAGES[kind].t} – comprè`:'comprè – המחיר הסופי הכי זול לנעליים';
+ document.title=kind==='p'&&byId.has(arg)?`${byId.get(arg).brand} ${byId.get(arg).model} – Comprè`:PAGES[kind]?`${PAGES[kind].t} – Comprè`:'Comprè – המחיר הסופי הכי זול לנעליים';
 }
 let lastHash='',lastP=null;
 addEventListener('hashchange',()=>{gi=0;if(!/^#\/p\//.test(location.hash)&&!/^#\/p\//.test(lastHash||''))resetFilters();{const m=location.hash.match(/^#\/p\/(.+)$/),q=m&&byId.get(decodeURIComponent(m[1]));if(!(q&&lastP&&q.fam===lastP.fam))showCols=false;lastP=q||null}route();if(location.hash!==lastHash)scrollTo(0,0);lastHash=location.hash});
@@ -760,7 +759,7 @@ q.addEventListener('blur',()=>setTimeout(close,150));
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG')t.style.visibility='hidden'},true);
 
 fetch('data/products.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{build(d);route()})
- .catch(()=>{$('app').innerHTML='<p class="empty">לא הצלחנו לטעון את המחירים כרגע. נסי לרענן בעוד רגע.</p>'});
+ .catch(()=>{$('app').innerHTML='<p class="empty">לא הצלחנו לטעון את המחירים כרגע. נסו לרענן בעוד רגע.</p>'});
 }
 </script>
 </body>
