@@ -189,3 +189,7 @@ test('Bug listing cubes and model numbers match Home Center', () => {
   assert.equal(o[1].article, goodsCodes('Apple', 'iPhone 16', 'Black / 128GB')[0]);
   assert.ok(goodsCodes('Hoover', 'מכונת כביסה Hoover HBR 412BL10G-80').includes('HBR412BL10G80'));
 });
+test('Apple storage 1TB and 2TB stay apart', () => {
+  assert.notEqual(goodsCodes('Apple', 'iPhone 17 Pro Max 2TB Cosmic Orange')[0], goodsCodes('Apple', 'סמארטפון iPhone 17 Pro Max 1TB Cosmic Orange Apple')[0]);
+  assert.equal(goodsCodes('Apple', 'iPhone 17 Pro Max', '2TB / Cosmic Orange')[0], goodsCodes('Apple', 'סמארטפון iPhone 17 Pro Max 2TB Cosmic Orange Apple')[0]);
+});
