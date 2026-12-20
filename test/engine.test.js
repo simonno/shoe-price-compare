@@ -179,7 +179,7 @@ test('goods: model numbers and Apple keys', () => {
 import { parseBugListing } from '../lib/adapters/bug.js';
 import { goodsCodes } from '../lib/adapters/shopify.js';
 test('Bug listing cubes and model numbers match Home Center', () => {
-  const html = `<div class="span_4_of_12 col float-right-col product-cube pc-gaee" data-prodID="109509" data-statusid="1"><a><img data-original="https://www.lastprice.co.il/uploadimages/383542(4).jpg" title="מדיח כלים 8 תוכניות Midea WQP8-W7634-B מידאה - באג" alt=""></a> <h4> <a href="/מדיח-midea-44112200" class="tpurl">מדיח</a> </h4> <div class="bottom"> <div class="price"> <span> 1,790 ₪</span> </div> </div></div>
+  const html = `<div class="span_4_of_12 col float-right-col product-cube pc-gaee" data-prodID="109509" data-statusid="1"><div class="bordered-product product-cube-inner-1"><a><img data-original="https://www.lastprice.co.il/uploadimages/383542(4).jpg" title="מדיח כלים 8 תוכניות Midea WQP8-W7634-B מידאה - באג" alt=""></a> <h4> <a href="/מדיח-midea-44112200" class="tpurl">מדיח</a> </h4> <div class="bottom"> <div class="price"> <span> 1,790 ₪</span> </div> </div></div>
   <div class="span_4_of_12 col product-cube" data-prodID="2"><img data-original="/x.jpg" title="סמארטפון iPhone 16 128GB אפל - Apple - באג"><h4><a href="/brand/apple/color/black/iphone16/128gb">x</a></h4><div class="price"><span> 3,569 ₪</span></div></div>`;
   const o = parseBugListing(html);
   assert.equal(o.length, 2);
