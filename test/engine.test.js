@@ -160,3 +160,18 @@ test('sizes overrule labels: 40 and under women, 41 and up men, 35 and under kid
   assert.equal(audienceOf('סניקרס לנשים', ['20', '21', '22']), 'k');
   assert.equal(audienceOf('סניקרס יוניסקס', ['37', '38', '42', '44']), 'u');
 });
+
+import { goodsCode, parseShopifyGoods } from '../lib/adapters/shopify.js';
+test('goods: model numbers and Apple keys', () => {
+  assert.equal(goodsCode('Midea', "מדיח כלים צר שחור 9 תכניות דגם WQP8-W7634-B"), 'WQP8-W7634-B');
+  assert.equal(goodsCode('Jvc', "רמקול נייד 8 אינץ' 30W נטען דגם XS-N3133PB"), 'XS-N3133PB');
+  assert.equal(goodsCode('Apple', 'iPhone 16 Pro', 'Black Titanium / 256GB'), goodsCode('Apple', 'Apple iPhone 16 Pro 256GB', 'Black Titanium'));
+  assert.notEqual(goodsCode('Apple', 'iPhone 16 Pro', 'Black / 256GB'), goodsCode('Apple', 'iPhone 16 Pro', 'Black / 512GB'));
+  const o = parseShopifyGoods('x', 'https://s', [{ title: 'iPhone 16', vendor: 'iDigital', handle: 'iphone-16', variants: [
+    { id: 1, option1: 'Black', option2: '128GB', price: '3299.00', compare_at_price: null, available: true },
+    { id: 2, option1: 'Black', option2: '256GB', price: '3799.00', compare_at_price: '3999.00', available: false }] },
+    { title: 'iDigital Care for iPhone', vendor: 'iDigital', handle: 'care', variants: [{ id: 3, price: '499', available: true }] }]);
+  assert.equal(o.length, 2);
+  assert.equal(o[0].brand, 'Apple'); assert.equal(o[0].dept, 'goods'); assert.equal(o[1].inStock, false); assert.equal(o[1].listPrice, 3999);
+  assert.ok(o[1].url.endsWith('?variant=2'));
+});

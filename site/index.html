@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Comprè – המחיר הסופי הכי זול לנעליים</title>
-<meta name="description" content="Comprè משווה את המחיר הסופי של נעליים בחנויות בישראל, כולל מבצעים, משלוח ומלאי במידה שלכם.">
+<title>Comprè – איפה הכי משתלם לקנות</title>
+<meta name="description" content="Comprè משווה את המחיר הסופי של נעליים, מוצרי חשמל ואלקטרוניקה בחנויות בישראל, כולל מבצעים, משלוח ומלאי במידה שלכם.">
 <meta name="description" content="משווים מחיר סופי לנעליים בין חנויות: מלאי לפי מידה, מבצעים ומשלוח. מוצאים איפה הכי משתלם לקנות.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
@@ -184,6 +184,11 @@ main{min-height:60vh}
 .dealhero{display:flex;align-items:baseline;gap:var(--space-4);flex-wrap:wrap}
 .foot{border-top:1px solid var(--line);padding:var(--space-6) 0 var(--space-12);font-size:13px;color:var(--ink-muted)}
 
+.audrow{display:flex;gap:var(--space-2);margin:0 0 var(--space-4);flex-wrap:wrap}
+.audrow button{min-height:34px;padding:0 var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-round);background:transparent;cursor:pointer;font:600 14px var(--font-sans);color:var(--ink)}
+.audrow button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:var(--on-ink)}
+.dsec{margin:var(--space-6) 0 var(--space-6)}
+.dsec .tiles{margin-top:var(--space-2)}
 /* ---- layout v3: Terminal X–style navigation (same on phone and desktop) ---- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top .wrap{min-height:64px;gap:var(--space-4) var(--space-6)}
@@ -288,11 +293,11 @@ main{min-height:60vh}
   <a class="logo" href="#/" lang="it" dir="ltr" aria-label="Comprè, לעמוד הראשי">Compr<span>è</span></a>
   <div class="sbox" role="search">
    <label for="q" class="small" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">חיפוש</label>
-   <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" placeholder="חפשו מוצר, דגם או מותג, למשל: blanca vagabond" autocomplete="off">
+   <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" placeholder="חפשו מוצר, דגם או מותג: iPhone 16, מכונת קפה, blanca" autocomplete="off">
    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b6358" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
    <ul id="sugg" role="listbox" hidden></ul>
   </div>
-  <label class="mysize">המידה שלי
+  <label class="mysize">מידת נעליים
    <select id="mysize" aria-label="המידה שלי"><option value="">בחרו</option></select>
   </label>
  </div>
@@ -319,7 +324,9 @@ const STORES={
  mashbir:{name:'המשביר 365',ship:19.9,freeOver:null},
  megasport:{name:'מגה ספורט',ship:24.9,freeOver:300},
  footlocker:{name:'Foot Locker',ship:14.9,freeOver:199},
- shoesonline:{name:'Shoesonline',ship:19,freeOver:249.01}
+ shoesonline:{name:'Shoesonline',ship:19,freeOver:249.01},
+ homecenter:{name:'הום סנטר',ship:null,freeOver:null},
+ idigital:{name:'iDigital',ship:null,freeOver:null}
 };
 // Telegram username of the deal-alert bot, without @. Empty hides the alert button.
 const BOT='';
@@ -328,7 +335,7 @@ const PENDING=['טרמינל X','Revolve','ASOS','האתר הרשמי של Vagab
 const sizeNum=s=>parseFloat(s)+(/ 1\/3/.test(s)?.33:/ 2\/3/.test(s)?.67:0);
 const GENDER=[['w','נשים',/נשים|women|woman|ladies|\bw\b/i],['m','גברים',/גברים|\bmen\b|\bman\b|\bm\b/i]];
 // Categories, most specific first. Matched against store titles and product types (Hebrew + English).
-const CATS=[
+const SHOE_CATS=[
  {id:'tall-boots',name:'מגפיים גבוהים',re:/מגפיים גבוה|מגף גבוה|גבוהים לנשים|knee|tall|over.?the.?knee|high boots/i},
  {id:'ankle-boots',name:'מגפונים',re:/מגפונ|קרסול|ankle|bootie/i},
  {id:'boots',name:'מגפיים',re:/מגפ|boot|chelsea|צ'לסי/i},
@@ -342,8 +349,32 @@ const CATS=[
  {id:'sandals',name:'סנדלים',re:/סנדל|sandal|mule|מיול/i},
  {id:'slippers',name:'נעלי בית',re:/נעלי בית|slipper/i},
  {id:'other',name:'עוד נעליים',re:/./}
+].map(c=>({...c,dept:'shoes'}));
+// Appliances (electric) and electronics (tech). Order matters: the first match wins.
+const GOODS_CATS=[
+ {id:'phones',dept:'tech',name:'סמארטפונים',re:/iphone|סמארטפון|טלפון סלולרי|galaxy (s|a|z)|pixel \d|smartphone/i},
+ {id:'tablets',dept:'tech',name:'טאבלטים',re:/ipad|טאבלט|tablet/i},
+ {id:'laptops',dept:'tech',name:'מחשבים',re:/macbook|imac|mac mini|mac studio|מחשב|laptop/i},
+ {id:'wearables',dept:'tech',name:'שעונים חכמים',re:/apple watch|שעון חכם|smart ?watch|galaxy watch/i},
+ {id:'audio',dept:'tech',name:'אוזניות ורמקולים',re:/airpods|אוזני|רמקול|speaker|headphone|earbud|סאונד ?בר|soundbar|קריוקי|בידורי/i},
+ {id:'tv',dept:'tech',name:'טלוויזיות',re:/טלוויזי|\btv\b|smart tv/i},
+ {id:'gaming',dept:'tech',name:'גיימינג',re:/playstation|xbox|nintendo|גיימינג|קונסול/i},
+ {id:'care',dept:'electric',name:'טיפוח',re:/שיער|גילוח|תספורת|מסלסל|מחליק|מברשת שיניים|אפילציה|epil|shaver|trimmer|hair/i},
+ {id:'climate',dept:'electric',name:'מזגנים, מאווררים וחימום',re:/מזגן|מאוורר|תנור חימום|רדיאטור|מפזר חום|מצנן|heater|\bfan\b/i},
+ {id:'washers',dept:'electric',name:'מכונות כביסה ומייבשים',re:/כביסה|מייבש כביסה|washer|dryer/i},
+ {id:'dishwashers',dept:'electric',name:'מדיחי כלים',re:/מדיח/i},
+ {id:'fridges',dept:'electric',name:'מקררים ומקפיאים',re:/מקרר|מקפיא|fridge|refrigerator/i},
+ {id:'coffee',dept:'electric',name:'מכונות קפה',re:/מכונת קפה|מכונות קפה|אספרסו|espresso|nespresso|coffee|מטחנת קפה/i},
+ {id:'ovens',dept:'electric',name:'תנורים, כיריים ומיקרוגל',re:/תנור|כיריים|מיקרוגל|oven|microwave/i},
+ {id:'vacuum',dept:'electric',name:'שואבי אבק',re:/שואב|שוטף רצפ|vacuum/i},
+ {id:'kitchen',dept:'electric',name:'מוצרי מטבח',re:/בלנדר|מיקסר|טוסטר|קומקום|סיר|מעבד מזון|מסחט|מיצ|blender|kettle|toaster|fryer|air ?fryer|גריל|מטחנ|מטבח/i},
+ {id:'tech-other',dept:'tech',name:'עוד אלקטרוניקה',re:/מחשבים|אודיו|סלולר|מצלמ|אלקטרוניקה|camera|drone|רחפן/i},
+ {id:'electric-other',dept:'electric',name:'עוד מוצרי חשמל',re:/./}
 ];
-const COLORS=[['שחור','#151515',/black|שחור/i],['חום','#5b3a24',/brown|choc|cocoa|java|coffee|חום|קפה/i],['קאמל','#a8692f',/camel|tan|cognac|קאמל|קוניאק/i],['בז׳','#d8c3a0',/beige|sand|taupe|בז|נוד|nude/i],['לבן','#f1efe9',/white|off.?white|cream|לבן|שמנת/i],['בורדו','#5e1a24',/burgundy|bordo|bordeaux|wine|בורדו/i],['אפור','#8a8a8a',/gr[ae]y|אפור/i],['כסוף','#c0c0c0',/silver|כסף|כסוף/i],['אדום','#b3202a',/red|אדום/i],['כחול','#27406b',/navy|blue|denim|כחול|נייבי|ג'ינס/i],['ירוק','#556b3a',/green|olive|khaki|ירוק|זית|חאקי/i],['ורוד','#e3a3b4',/pink|rose|blush|ורוד|פודרה/i],['זהב','#c9a447',/gold|זהב|זהוב/i],['צהוב','#e0b93a',/yellow|mustard|צהוב|חרדל/i],['כתום','#d9732b',/orange|כתום/i],['סגול','#6b4a86',/purple|lilac|lavender|סגול|לילך/i],['צבעוני','conic-gradient(#b3202a,#e0b93a,#556b3a,#27406b,#b3202a)',/multi|צבעוני/i]];
+const CATS=[...SHOE_CATS,...GOODS_CATS];
+const DEPTS=[{id:'shoes',name:'נעליים'},{id:'electric',name:'מוצרי חשמל'},{id:'tech',name:'אלקטרוניקה'}];
+const deptOf=p=>p.dept;
+const COLORS=[['שחור','#151515',/black|שחור/i],['חום','#5b3a24',/brown|choc|cocoa|java|coffee|חום|קפה/i],['קאמל','#a8692f',/camel|\btan\b|cognac|קאמל|קוניאק/i],['בז׳','#d8c3a0',/beige|sand|taupe|בז|נוד|nude/i],['לבן','#f1efe9',/white|off.?white|cream|לבן|שמנת/i],['בורדו','#5e1a24',/burgundy|bordo|bordeaux|wine|בורדו/i],['אפור','#8a8a8a',/gr[ae]y|אפור/i],['כסוף','#c0c0c0',/silver|כסף|כסוף/i],['אדום','#b3202a',/red|אדום/i],['כחול','#27406b',/navy|blue|denim|כחול|נייבי|ג'ינס/i],['ירוק','#556b3a',/green|olive|khaki|ירוק|זית|חאקי/i],['ורוד','#e3a3b4',/pink|rose|blush|ורוד|פודרה/i],['זהב','#c9a447',/gold|זהב|זהוב/i],['צהוב','#e0b93a',/yellow|mustard|צהוב|חרדל/i],['כתום','#d9732b',/orange|כתום/i],['סגול','#6b4a86',/purple|lilac|lavender|סגול|לילך/i],['צבעוני','conic-gradient(#b3202a,#e0b93a,#556b3a,#27406b,#b3202a)',/multi|צבעוני/i]];
 const STYLES=[['עור',/(?<!דמוי )עור(?![א-ת])|leather/i],['זמש',/זמש|suede|nubuck|נובוק/i],['פלטפורמה',/פלטפורמ|platform|flatform/i],['עקב',/עקב|heel/i],['שטוחות',/שטוח|\bflats?\b/i],['שפיץ',/שפיץ|pointed/i],['שרוכים',/שרוכ|lace.?up/i],['רוכסן',/רוכסן|zip/i],['צ׳לסי',/צ'לסי|chelsea/i],['פרווה',/פרוו|\bfur\b|shearling|teddy|sherpa/i],['עמיד במים',/עמיד.{0,3}מים|waterproof|gtx|gore.?tex/i],['רצועות',/רצוע|strap/i]];
 
 // ---------- helpers ----------
@@ -364,7 +395,7 @@ if(aud==='kb'||aud==='kg')aud='k';
 // Audience by label AND by sizes: women's view needs a size of 40 or under, men's a size of 41 or up,
 // kids' a size of 35 or under; adult views never show kids' shoes.
 const inAud=p=>{
- if(!aud)return true;
+ if(!aud||p.dept!=='shoes')return true;
  if(aud==='k')return p.gender[0]==='k'&&p.minS<=35;
  if(p.gender[0]==='k')return false;
  if(aud==='w')return (p.gender==='w'||p.gender==='u')&&p.minS<=40.5;
@@ -386,7 +417,9 @@ function effCat(p){
   for(let pass=0;pass<4;pass++)for(const c of CATS.map(c=>c.id)){const n=fam(c);if(n&&n<3&&PARENT[c])for(const p of items)if(catView.get(p)===c)catView.set(p,PARENT[c])}}
  return catView.get(p)||p.cat}
 const catName=id=>CATS.find(c=>c.id===id)?.name||'עוד נעליים';
-const navBar=()=>`<div class="wrap">${AUD.filter(a=>a[0]).map(([k,l])=>`<button type="button" data-aud="${k}" aria-pressed="${k===aud}">${l}</button>`).join('')}<a href="#/c/all"${aud===''&&/^#\/c\/all/.test(location.hash)?' aria-current="page"':''}>כל הנעליים</a><a href="#/deals" class="sale"${/^#\/deals/.test(location.hash)?' aria-current="page"':''}>מבצעים</a><a href="#/brands"${/^#\/brands/.test(location.hash)?' aria-current="page"':''}>מותגים</a></div>`;
+const navBar=()=>{const h=location.hash,dk=curDept();return `<div class="wrap">${DEPTS.map(d=>`<a href="#/d/${d.id}"${dk===d.id?' aria-current="page"':''}>${d.name}</a>`).join('')}<a href="#/deals" class="sale"${/^#\/deals/.test(h)?' aria-current="page"':''}>מבצעים</a><a href="#/brands"${/^#\/brands/.test(h)?' aria-current="page"':''}>מותגים</a></div>`};
+const curDept=()=>{const m=location.hash.match(/^#\/(d|c|p)\/([^/?]+)/);if(!m)return '';const v=decodeURIComponent(m[2]);if(m[1]==='d')return v;if(m[1]==='c')return v==='all'?'shoes':(CATS.find(c=>c.id===v)||{}).dept||'';const p=byId&&byId.get(v);return p?p.dept:''};
+const audRow=()=>`<div class="audrow" role="group" aria-label="למי">${AUD.map(([k,l])=>`<button type="button" data-aud="${k}" aria-pressed="${k===aud}">${l}</button>`).join('')}</div>`;
 const audTabs=()=>`<nav class="aud" aria-label="למי">${AUD.map(([k,l])=>`<button type="button" data-aud="${k}" aria-pressed="${k===aud}">${l}</button>`).join('')}</nav>`;
 const audName=()=>aud?' · '+AUD.find(a=>a[0]===aud)[1]:'';
 
@@ -400,9 +433,10 @@ function build(d){
   const offers=p.offers.filter(o=>STORES[o.store]);
   if(!offers.length)return null;
   const text=offers.map(o=>[o.title,o.productType].join(' ')).join(' ');
-  let cat=CATS.find(c=>c.re.test(text));
+  const goods=p.dept==='goods';
+  let cat=goods?GOODS_CATS.find(c=>c.re.test(offers.map(o=>o.title).join(' ')))||GOODS_CATS.find(c=>c.re.test(text)):SHOE_CATS.find(c=>c.re.test(text));
   // Men and boys: one boots category, and no heels / ballet-flats categories
-  if(['m','kb'].includes(p.audience||'u')){
+  if(!goods&&['m','kb'].includes(p.audience||'u')){
    if(['tall-boots','ankle-boots'].includes(cat.id)||(['heels','flats'].includes(cat.id)&&/מגפ|boot|chelsea|צ'לסי/i.test(text)))cat=CATS.find(c=>c.id==='boots');
    else if(['heels','flats'].includes(cat.id))cat=CATS.find(c=>c.id==='loafers');
   }
@@ -413,23 +447,24 @@ function build(d){
   imgs.sort((a,b)=>(b.wh-a.wh)||(b.r-a.r)||(a.i-b.i));
   const brand=p.brand||'Other';
   const heb=offers[0].title.replace(/[A-Za-z0-9'".&-]+/g,' ').replace(/\s+/g,' ').trim();
-  const model=p.model?String(p.model).replace(/\b\p{L}/gu,c=>c.toUpperCase()).replace(/\B\p{L}+/gu,w=>w.toLowerCase()):(heb||brand);
+  const model=goods?String(offers[0].model||offers[0].title):p.model?String(p.model).replace(/\b\p{L}/gu,c=>c.toUpperCase()).replace(/\B\p{L}+/gu,w=>w.toLowerCase()):(heb||brand);
   const gender=p.audience||'u';
   const bootish=/מגפ|boot|chelsea|צ'לסי/i.test(text);
   if(gender[0]==='k'&&['tall-boots','ankle-boots'].includes(cat.id))cat=CATS.find(c=>c.id==='boots');
   const sizes=[...new Set(offers.flatMap(o=>Object.keys(o.sizes||{})))].sort((a,b)=>sizeNum(a)-sizeNum(b));
-  const minPrice=Math.min(...offers.map(o=>o.price));
+  const live=goods?offers.filter(o=>o.inStock!==false):offers;
+  const minPrice=Math.min(...(live.length?live:offers).map(o=>o.price));
   const maxList=Math.max(...offers.map(o=>o.listPrice||o.price));
   const sn=sizes.map(sizeNum),minS=Math.min(...sn),maxS=Math.max(...sn);
   const tags=STYLES.filter(t=>t[1].test(text)).map(t=>t[0]);
-  const r={tags,bootish,minS,maxS,id:slug(brand)+'-'+hid(p.key||p.article||brand+model),code:p.article,brand,gender,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
+  const r={dept:goods?cat.dept:'shoes',variant:goods?(offers.find(o=>o.variant)||{}).variant||'':'',tags,bootish,minS,maxS,id:slug(brand)+'-'+hid(p.key||p.article||brand+model),code:p.article,brand,gender,model,cat:cat.id,catName:cat.name,color:col[0],hex:col[1],offers,imgs:imgs.slice(0,10),sizes,minPrice,maxList,
    search:norm([brand,brand==='Vagabond'?'וגבונד':'',model,cat.name,col[0],fmtCode(p.article),p.article,text].join(' '))};
   return r;
  }).filter(Boolean);
  byId=new Map(P.map(p=>[p.id,p]));catViewFor=null;
  // Families: the same model in several colors. Vagabond by its 4-digit style; others by brand+model+category+audience.
  const fams=new Map();
- for(const p of P){const k=p.brand==='Vagabond'&&/^\d{9}$/.test(p.code||'')?'V|'+p.code.slice(0,4)+'|'+p.gender:[p.brand,norm(p.model),p.cat,p.gender].join('|');
+ for(const p of P){const k=p.dept!=='shoes'?['G',p.brand,norm(p.model)].join('|'):p.brand==='Vagabond'&&/^\d{9}$/.test(p.code||'')?'V|'+p.code.slice(0,4)+'|'+p.gender:[p.brand,norm(p.model),p.cat,p.gender].join('|');
   if(!fams.has(k))fams.set(k,[]);fams.get(k).push(p);p.fam=fams.get(k);}
  for(const f of fams.values())f.sort((a,b)=>a.minPrice-b.minPrice);
  sizeOptions();
@@ -439,15 +474,17 @@ function build(d){
 // Final price at one store for one size (shipping included).
 function quote(o){
  const st=STORES[o.store];
- const ship=st.freeOver!=null&&o.price>=st.freeOver?0:st.ship;
- return {o,st,ship,total:o.price+ship,disc:o.listPrice>o.price?Math.round((1-o.price/o.listPrice)*100):0};
+ const noShip=st.ship==null;
+ const ship=noShip?0:st.freeOver!=null&&o.price>=st.freeOver?0:st.ship;
+ return {o,st,ship,noShip,total:o.price+ship,disc:o.listPrice>o.price?Math.round((1-o.price/o.listPrice)*100):0};
 }
 function rank(p,size){
  const inS=[],out=[];
- for(const o of p.offers)(size&&!o.sizes[size]?out:inS).push(quote(o));
+ for(const o of p.offers)((p.dept&&p.dept!=='shoes')?(o.inStock===false?out:inS):(size&&!o.sizes[size]?out:inS)).push(quote(o));
  inS.sort((a,b)=>a.total-b.total);out.sort((a,b)=>a.total-b.total);
  return {inS,out};
 }
+const bestNow=p=>p.dept!=='shoes'?bestFor(p,''):mysize?bestFor(p,mysize):null;
 function bestFor(p,size){const r=rank(p,size);return r.inS[0]||null}
 const inStore=n=>(/^[A-Za-z0-9]/.test(n)?'ב-':'ב')+n;
 const fromStore=n=>(/^[A-Za-z0-9]/.test(n)?'מ-':'מ')+n;
@@ -459,24 +496,24 @@ const img=(p,w)=>p.imgs[0]?`<img src="${esc(sized(p.imgs[0].src,w))}" alt="${esc
 function lead(f){let best=null,bv=Infinity;for(const p of f){const b=mysize?bestFor(p,mysize):null;const v=b?b.total:(mysize?Infinity:p.minPrice);if(v<bv){bv=v;best=p}}return best||f[0]}
 function groupFams(items){const seen=new Set(),out=[];for(const p of items){if(seen.has(p.fam))continue;seen.add(p.fam);const members=p.fam.filter(x=>items.includes(x));out.push(lead(members))}return out}
 function card(p){
- const b=mysize?bestFor(p,mysize):null;
+ const b=bestNow(p),G=p.dept!=='shoes';
  const price=b?b.total:p.minPrice;
  const disc=p.maxList>p.minPrice?Math.round((1-p.minPrice/p.maxList)*100):0;
- const av=!mysize?`<div class="av no">${nStores(p)>1?`ב-${nStores(p)} חנויות`:`${esc(inStore(STORES[p.offers[0].store].name))}`}</div>`
+ const av=G?(b?`<div class="av ok">הכי זול ${esc(inStore(b.st.name))}${nStores(p)>1?` מתוך ${nStores(p)} חנויות`:''}</div>`:`<div class="av no">אזל במלאי</div>`):!mysize?`<div class="av no">${nStores(p)>1?`ב-${nStores(p)} חנויות`:`${esc(inStore(STORES[p.offers[0].store].name))}`}</div>`
   :b?`<div class="av ok">במידה ${esc(mysize)}: הכי זול ${esc(inStore(b.st.name))}</div>`:`<div class="av no">אזל במידה ${esc(mysize)}</div>`;
  const others=p.fam.filter(x=>x!==p);
- const sw=others.length?`<div class="sw">${others.slice(0,3).map(x=>`<span class="mini">${img(x,80)}</span>`).join('')}<span class="small">${others.length===1?'עוד צבע':'עוד '+others.length+' צבעים'}</span></div>`:'';
+ const sw=others.length?`<div class="sw">${others.slice(0,3).map(x=>`<span class="mini">${img(x,80)}</span>`).join('')}<span class="small">${others.length===1?(G?'עוד אפשרות':'עוד צבע'):'עוד '+others.length+(G?' אפשרויות':' צבעים')}</span></div>`:'';
  const reg=b?(b.o.listPrice>b.o.price?b.o.listPrice+b.ship:0):(disc?p.maxList:0);
  return `<a class="card" href="#/p/${esc(p.id)}"><div class="im">${disc>=10?`<span class="badge">‎-${disc}%</span>`:''}${img(p,400)}</div>
- <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(catName(effCat(p)))}${p.color?' · '+esc(p.color):''}</span>
- <div class="pr"><b class="${reg?'now':''}">${b?'':'החל מ-'}${ilsR(price)}</b>${reg?`<s>${ilsR(reg)}</s>`:''}</div>${av}${sw}</div></a>`;
+ <div class="tx"><span class="brand">${esc(p.brand.toUpperCase())}</span><span class="nm">${esc(p.model)}</span><span class="sub">${esc(catName(effCat(p)))}${G?(p.variant?' · '+esc(p.variant):''):p.color?' · '+esc(p.color):''}</span>
+ <div class="pr"><b class="${reg?'now':''}">${b?'':'החל מ-'}${ilsR(price)}</b>${b&&b.noShip?'<span class="small">+ משלוח</span>':''}${reg?`<s>${ilsR(reg)}</s>`:''}</div>${av}${sw}</div></a>`;
 }
 
 // Deals: the saving at the cheapest store (in my size when set) against that store's regular price,
 // plus the gap between the cheapest and dearest store for the same shoe.
 function dealOf(p){
  const sz=mysize&&p.sizes.includes(mysize)?mysize:'';
- const inS=rank(p,sz).inS.filter(q=>sz||Object.values(q.o.sizes||{}).some(Boolean));
+ const inS=rank(p,sz).inS.filter(q=>sz||p.dept!=='shoes'||Object.values(q.o.sizes||{}).some(Boolean));
  if(!inS.length)return null;
  const b=inS[0],list=Math.max(b.o.listPrice||b.o.price,b.o.price);
  const save=list-b.o.price,pct=list>b.o.price?Math.round(save/list*100):0;
@@ -500,29 +537,30 @@ function dealCard(d){
 function dealsPage(){
  const all=deals();
  return `<nav class="crumbs"><a href="#/">ראשי</a>›<span>מבצעים</span></nav>
- <div class="bar"><h1>העסקאות הכי משתלמות${esc(audName())}</h1>
+ <div class="bar"><h1>העסקאות הכי משתלמות</h1>
   <select id="dealSort" aria-label="מיון"><option value="save"${dealSort==='save'?' selected':''}>הכי הרבה שקלים בחיסכון</option><option value="pct"${dealSort==='pct'?' selected':''}>אחוז ההנחה הכי גבוה</option><option value="gap"${dealSort==='gap'?' selected':''}>הפער הכי גדול בין חנויות</option></select>
   <span class="small">${all.length} מבצעים${mysize?` במידה ${esc(mysize)}`:''} · מחיר סופי כולל משלוח</span></div>
  ${all.length?`<div class="grid">${all.map(dealCard).join('')}</div>`:`<p class="empty">אין כרגע מבצעים משמעותיים${mysize?` במידה ${esc(mysize)}`:''}. נסו מידה אחרת או חזרי מחר: המחירים מתעדכנים כל 6 שעות.</p>`}`;
 }
 
 const brandList=()=>{const m={};for(const p of P.filter(inAud))m[p.brand]=(m[p.brand]||0)+1;return Object.entries(m).filter(([b])=>b!=='Other').sort((a,b)=>b[1]-a[1])};
-function catTiles(items){
- const counts=CATS.map(c=>({c,items:items.filter(p=>effCat(p)===c.id)})).filter(x=>x.items.length);
+function catTiles(items,dept){
+ const counts=CATS.filter(c=>c.dept===dept).map(c=>({c,items:items.filter(p=>effCat(p)===c.id)})).filter(x=>x.items.length);
  return `<div class="tiles" role="list">${counts.map(({c,items})=>{const rep=items.find(p=>p.imgs[0]&&p.imgs[0].wh>.8)||items.find(p=>p.imgs[0])||items[0];
   return `<a class="tile" role="listitem" href="#/c/${c.id}"><span class="im">${img(rep,240)}</span><b>${esc(c.name)}</b></a>`}).join('')}</div>`;
 }
 function home(){
- const items=P.filter(inAud);
  const d=deals();
  const rail=(title,href,link,cards)=>cards.length?`<section class="rail"><div class="railh"><h2>${title}</h2>${href?`<a href="${href}">${link}</a>`:''}</div><div class="grid">${cards.join('')}</div></section>`:'';
- return `<h1 class="sr">Comprè – השוואת מחיר סופי לנעליים</h1>
- ${catTiles(items)}
- <div class="promise"><span><b>מחיר סופי</b> כולל משלוח</span><span><b>רק במידה שלכם</b> במלאי</span><span><b>${Object.keys(STORES).length} חנויות</b> במקום אחד</span></div>
- ${rail(`העסקאות הכי משתלמות${mysize?` במידה ${esc(mysize)}`:''}`,'#/deals',`לכל ${d.length} המבצעים`,d.slice(0,8).map(dealCard))}
+ const dsec=D=>{const items=P.filter(p=>p.dept===D.id&&inAud(p));if(!items.length)return '';
+  return `<section class="dsec"><div class="railh"><h2>${D.name}${D.id==='shoes'?esc(audName()):''}</h2><a href="#/d/${D.id}">לכל ${items.length} המוצרים</a></div>${D.id==='shoes'?audRow():''}${catTiles(items,D.id)}</section>`};
+ return `<h1 class="sr">Comprè – השוואת מחיר סופי</h1>
+ ${DEPTS.map(dsec).join('')}
+ <div class="promise"><span><b>מחיר סופי</b> כולל משלוח</span><span><b>רק מה שבמלאי</b>, גם במידה שלכם</span><span><b>${Object.keys(STORES).length} חנויות</b> במקום אחד</span></div>
+ ${rail('העסקאות הכי משתלמות','#/deals',`לכל ${d.length} המבצעים`,d.slice(0,8).map(dealCard))}
  <section class="rail"><div class="railh"><h2>מותגים מובילים</h2><a href="#/brands">לכל המותגים</a></div>
  <div class="brands">${brandList().slice(0,18).map(([b,n])=>`<a class="chip" href="#/b/${encodeURIComponent(b)}">${esc(b)}</a>`).join('')}</div></section>
- ${rail('נמכרים בכמה חנויות: כאן ההשוואה הכי שווה','#/c/all','לכל הנעליים',groupFams(items.filter(p=>nStores(p)>1)).slice(0,8).map(card))}`;
+ ${rail('נמכרים בכמה חנויות: כאן ההשוואה הכי שווה','','',groupFams(P.filter(p=>nStores(p)>1&&inAud(p))).slice(0,8).map(card))}`;
 }
 function brandsPage(){
  const list=brandList().sort((a,b)=>a[0].localeCompare(b[0]));
@@ -533,10 +571,10 @@ function brandsPage(){
 
 let sortBy='price',onlyMine=false,fBrand=new Set(),fColor=new Set(),fStyle=new Set(),fCat='',pMin='',pMax='',fSale=false,showF=false,brandQ='';
 function resetFilters(){showF=false;onlyMine=false;fBrand=new Set();fColor=new Set();fStyle=new Set();fCat='';pMin='';pMax='';fSale=false;brandQ=''}
-function listing(title,items,crumbs,catId){
- const val=p=>{const b=mysize?bestFor(p,mysize):null;return b?b.total:p.minPrice};
+function listing(title,items,crumbs,catId,dept){
+ const val=p=>{const b=bestNow(p);return b?b.total:p.minPrice};
  const onSale=p=>p.maxList>p.minPrice+0.5;
- const base=items.filter(p=>(!onlyMine||!mysize||bestFor(p,mysize))&&inAud(p));
+ const base=items.filter(p=>(!onlyMine||!mysize||p.dept!=='shoes'||bestFor(p,mysize))&&inAud(p));
  const lo=pMin===''?-1:+pMin,hi=pMax===''?Infinity:+pMax;
  const pass=(p,skip)=>(skip==='b'||!fBrand.size||fBrand.has(p.brand))&&(skip==='c'||!fColor.size||fColor.has(p.color))&&(skip==='s'||[...fStyle].every(t=>p.tags.includes(t)))&&(skip==='k'||!fCat||effCat(p)===fCat)&&(skip==='p'||(val(p)>=lo&&val(p)<=hi))&&(skip==='d'||!fSale||onSale(p));
  const facet=(skip,key)=>{const m=new Map();for(const p of base)if(pass(p,skip))for(const k of [].concat(key(p)))if(k)m.set(k,(m.get(k)||new Set()).add(p.fam));return [...m].map(([k,v])=>[k,v.size]).sort((a,b)=>b[1]-a[1])};
@@ -555,22 +593,23 @@ function listing(title,items,crumbs,catId){
  const sizesHere=[...new Set(base.flatMap(p=>p.sizes))].filter(sizeFits).sort((a,b)=>sizeNum(a)-sizeNum(b));
  const bl=brandsHere.filter(([b])=>!brandQ||norm(b).includes(norm(brandQ)));
  // Sub-category chips across the top: in a category page they move between categories, elsewhere they filter.
- const topCats=catId?CATS.filter(c=>P.some(p=>inAud(p)&&effCat(p)===c.id)):catsHere.map(([k])=>CATS.find(c=>c.id===k)).filter(Boolean);
- const chipsRow=topCats.length>1?`<div class="subcats">${catId?`<a href="#/c/all"${catId==='all'?' aria-current="page"':''}>הכל</a>`:''}${topCats.map(c=>catId?`<a href="#/c/${c.id}"${catId===c.id?' aria-current="page"':''}>${esc(c.name)}</a>`:`<button type="button" data-fcat="${c.id}" aria-pressed="${fCat===c.id}">${esc(c.name)}</button>`).join('')}</div>`:'';
+ const topCats=catId?CATS.filter(c=>c.dept===dept&&P.some(p=>inAud(p)&&effCat(p)===c.id)):catsHere.map(([k])=>CATS.find(c=>c.id===k)).filter(Boolean);
+ const chipsRow=topCats.length>1?`<div class="subcats">${catId?`<a href="#/d/${dept}"${catId==='all'?' aria-current="page"':''}>הכל</a>`:''}${topCats.map(c=>catId?`<a href="#/c/${c.id}"${catId===c.id?' aria-current="page"':''}>${esc(c.name)}</a>`:`<button type="button" data-fcat="${c.id}" aria-pressed="${fCat===c.id}">${esc(c.name)}</button>`).join('')}</div>`:'';
  const side=`<aside class="side" id="fPanel" aria-label="סינון"${showF?' data-open':''}>
   <div class="sideh"><b>סינון לפי</b>${nAct?`<button type="button" class="clearf" id="clearF">נקה הכל</button>`:''}<button type="button" class="xclose" id="closeF" aria-label="סגירת הסינון">✕</button></div>
   ${grp('price','מחיר',`<div class="price"><label>מ-<input type="number" inputmode="numeric" min="0" id="pMin" value="${esc(pMin)}" placeholder="0"></label><label>עד <input type="number" inputmode="numeric" min="0" id="pMax" value="${esc(pMax)}" placeholder="∞"></label></div>
    <div class="fr">${[[0,200],[200,400],[400,700],[700,'']].map(([a,b])=>`<button type="button" class="fchip" data-prange="${a}-${b}" aria-pressed="${String(pMin)===String(a)&&String(pMax)===String(b)}">${b===''?`מעל ${a}`:a?`${a}–${b}`:`עד ${b}`} ₪</button>`).join('')}</div>${mysize?`<p class="small">מחיר סופי במידה ${esc(mysize)}, כולל משלוח</p>`:''}`)}
-  ${grp('size','מידה',sizesHere.length?`<div class="szs">${sizesHere.map(z=>`<button type="button" data-fsize="${esc(z)}" aria-pressed="${z===mysize&&onlyMine}">${esc(z)}</button>`).join('')}</div><p class="small">מציגים רק מה שיש במלאי במידה שבחרתם.</p>`:'')}
+  ${grp('size','מידה',sizesHere.length&&base.some(p=>p.dept==='shoes')?`<div class="szs">${sizesHere.map(z=>`<button type="button" data-fsize="${esc(z)}" aria-pressed="${z===mysize&&onlyMine}">${esc(z)}</button>`).join('')}</div><p class="small">מציגים רק מה שיש במלאי במידה שבחרתם.</p>`:'')}
   ${saleN||fSale?grp('sale','מבצעים',check('fsale','1',fSale,'רק פריטים במבצע',saleN)):''}
   ${brandsHere.length>1||fBrand.size?grp('brand','מותג',`${brandsHere.length>8?`<input type="search" class="bq" id="brandQ" value="${esc(brandQ)}" placeholder="חיפוש מותג" aria-label="חיפוש מותג">`:''}<div class="cklist">${bl.map(([b,n])=>check('fbrand',b,fBrand.has(b),`<span dir="ltr">${esc(b)}</span>`,n)).join('')||'<p class="small">אין מותג כזה</p>'}</div>`):''}
   ${colorsHere.length?grp('color','צבע',`<div class="sws">${colorsHere.map(([k,n])=>`<button type="button" data-fcolor="${esc(k)}" aria-pressed="${fColor.has(k)}" title="${esc(k)} (${n})"><i style="background:${hex(k)}"></i><span>${esc(k)}</span></button>`).join('')}</div>`):''}
   ${stylesHere.length?grp('style','סגנון',`<div class="cklist">${stylesHere.map(([k,n])=>check('fstyle',k,fStyle.has(k),esc(k),n)).join('')}</div>`):''}
-  <button type="button" class="showres" id="closeF2">הצגת ${shown.length} דגמים</button>
+  <button type="button" class="showres" id="closeF2">הצגת ${shown.length} מוצרים</button>
  </aside><div class="scrim" id="scrim"${showF?'':' hidden'}></div>`;
  const active=[...(onlyMine&&mysize?[['size','מידה '+mysize]]:[]),...[...fBrand].map(b=>['fbrand',b]),...[...fColor].map(c=>['fcolor',c]),...[...fStyle].map(t=>['fstyle',t]),...(fCat?[['fcat',catName(fCat)]]:[]),...(pMin!==''||pMax!==''?[['price',`${pMin||0}–${pMax||'∞'} ₪`]]:[]),...(fSale?[['fsale','במבצע']]:[])];
  return `<nav class="crumbs"><a href="#/">ראשי</a>›${crumbs}</nav>
- <div class="plph"><h1>${esc(title)}${esc(audName())}</h1><span class="small">${shown.length} דגמים</span></div>
+ <div class="plph"><h1>${esc(title)}${dept==='shoes'?esc(audName()):''}</h1><span class="small">${shown.length} מוצרים</span></div>
+ ${dept==='shoes'||(!dept&&items.some(p=>p.dept==='shoes'))?audRow():''}
  ${chipsRow}
  <div class="plp">${side}
   <div class="res">
@@ -584,7 +623,7 @@ function listing(title,items,crumbs,catId){
 function why(q,list,size,i){
  const parts=[];
  if(q.disc)parts.push(`מבצע של ${q.disc}% (במקום ${ils(q.o.listPrice)})`);
- parts.push(q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם');
+ parts.push(q.noShip?'דמי המשלוח לפי החנות':q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם');
  if(i===0){
   if(list.length===1)parts.push(size?`החנות היחידה שיש בה מידה ${size} במלאי כרגע`:'החנות היחידה שמוכרת את הדגם');
   else{const d=list[1].total-q.total;parts.push(d>0.5?`זול ב-${ilsR(d)} ${fromStore(list[1].st.name)}, ההצעה הבאה`:`אותו מחיר כמו ב${list[1].st.name}`);}
@@ -595,31 +634,36 @@ function why(q,list,size,i){
 
 let gi=0,showCols=false;
 function product(p){
- const size=p.sizes.includes(mysize)?mysize:'';
+ const G=p.dept!=='shoes';
+ const size=G?'':p.sizes.includes(mysize)?mysize:'';
+ const done=G||size;
  const {inS,out}=rank(p,size);
  const sib=p.fam;
  const sizeBtns=p.sizes.map(s=>{const n=p.offers.filter(o=>o.sizes[s]).length;return `<button type="button" data-size="${esc(s)}" aria-pressed="${s===size}" class="${n?'':'out'}" aria-label="מידה ${esc(s)}${n?'':', אזלה'}">${esc(s)}<small>${n?(n===1?'חנות 1':n+' חנויות'):'אזל'}</small></button>`}).join('');
  const g=Math.min(gi,Math.max(p.imgs.length-1,0));
  let deal;
- if(!size)deal=`<div class="pick"><b>בחרו מידה</b> ונראה לכם מיד איפה הכי משתלם לקנות. ${p.offers.length>1?`כרגע המחיר נע בין ${ilsR(Math.min(...p.offers.map(o=>quote(o).total)))} ל-${ilsR(Math.max(...p.offers.map(o=>quote(o).total)))} כולל משלוח.`:''}</div>`;
+ if(G&&!inS.length)deal=`<div class="pick"><b>אזל כרגע בכל החנויות.</b>${sib.length>1?' אולי אפשרות אחרת תתאים, ראו למטה.':''}</div>`;
+ else if(G){const b=inS[0];deal=`<div class="best"><div class="lab">הכי משתלם עכשיו</div><div class="price">${ils(b.total)}</div><div class="store">${esc(inStore(b.st.name))}</div>
+  <div class="why"><b>למה כאן?</b> ${esc(why(b,inS,'',0))}</div><a class="buy" href="${esc(b.o.url)}" target="_blank" rel="noopener">לקנייה ${esc(inStore(b.st.name))} ←</a></div>`;}
+ else if(!size)deal=`<div class="pick"><b>בחרו מידה</b> ונראה לכם מיד איפה הכי משתלם לקנות. ${p.offers.length>1?`כרגע המחיר נע בין ${ilsR(Math.min(...p.offers.map(o=>quote(o).total)))} ל-${ilsR(Math.max(...p.offers.map(o=>quote(o).total)))} כולל משלוח.`:''}</div>`;
  else if(!inS.length)deal=`<div class="pick"><b>מידה ${esc(size)} אזלה בכל החנויות.</b> ${p.sizes.filter(s=>p.offers.some(o=>o.sizes[s])).length?`יש במלאי מידות: ${p.sizes.filter(s=>p.offers.some(o=>o.sizes[s])).join(', ')}.`:''}${sib.length>1?' אולי צבע אחר יתאים, ראי למעלה.':''}</div>`;
  else{const b=inS[0];deal=`<div class="best"><div class="lab">הכי משתלם במידה ${esc(size)}</div><div class="price">${ils(b.total)}</div><div class="store">${esc(inStore(b.st.name))}</div>
   <div class="why"><b>למה כאן?</b> ${esc(why(b,inS,size,0))}</div><a class="buy" href="${esc(b.o.url)}" target="_blank" rel="noopener">לקנייה ${esc(inStore(b.st.name))} ←</a></div>`;}
- const rows=(size?inS.slice(1):inS).map((q,i)=>`<li><span class="n">${size?i+2:i+1}</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">${esc(size?why(q,inS,size,i+1):(q.disc?`מבצע של ${q.disc}% · `:'')+(q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם'))}</span></li>`).join('')
-  +out.map(q=>`<li class="na"><span class="n">—</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">אזל במידה ${esc(size)}</span></li>`).join('');
- return `<nav class="crumbs"><a href="#/">ראשי</a>›<a href="#/c/${effCat(p)}">${esc(catName(effCat(p)))}</a>›<a href="#/b/${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>›<span>${esc(p.model)}</span></nav>
+ const rows=(done?inS.slice(1):inS).map((q,i)=>`<li><span class="n">${done?i+2:i+1}</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">${esc(done?why(q,inS,size,i+1):(q.disc?`מבצע של ${q.disc}% · `:'')+(q.ship?`כולל משלוח ${ils(q.ship)}`:'משלוח חינם'))}</span></li>`).join('')
+  +out.map(q=>`<li class="na"><span class="n">—</span><span class="s"><a href="${esc(q.o.url)}" target="_blank" rel="noopener">${esc(q.st.name)}</a></span><span class="p">${ils(q.total)}</span><span class="w">${G?'אזל במלאי':`אזל במידה ${esc(size)}`}</span></li>`).join('');
+ return `<nav class="crumbs"><a href="#/">ראשי</a>›<a href="#/d/${p.dept}">${esc(DEPTS.find(d=>d.id===p.dept).name)}</a>›<a href="#/c/${effCat(p)}">${esc(catName(effCat(p)))}</a>›<a href="#/b/${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>›<span>${esc(p.model)}</span></nav>
  <div class="pdp">
   <div class="gal"><div class="main">${p.imgs[g]?`<img src="${esc(sized(p.imgs[g].src,900))}" alt="${esc(p.brand+' '+p.model)}">`:''}</div>
    ${p.imgs.length>1?`<div class="thumbs">${p.imgs.map((x,i)=>`<button type="button" data-g="${i}" aria-pressed="${i===g}" aria-label="תמונה ${i+1}"><img src="${esc(sized(x.src,150))}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
    ${p.imgs[g]?`<div class="small" style="margin-top:6px">תמונה: ${esc(STORES[p.imgs[g].s].name)}</div>`:''}</div>
   <div class="info"><span class="brand">${esc(p.brand.toUpperCase())}</span><h1>${esc(p.model)} · ${esc(catName(effCat(p)))}</h1>
-   <div class="meta">${p.color?`צבע: ${esc(p.color)} · `:''}${p.code?`קוד דגם ${esc(fmtCode(p.code))} · `:''} ${({w:'לנשים · ',m:'לגברים · ',k:'לילדים · '})[p.gender]||''}נמכר ב-${nStores(p)} ${nStores(p)>1?'חנויות':'חנות'}</div>
-   ${sib.length>1?`<button type="button" class="morecol" id="moreCol" aria-expanded="${showCols}" aria-controls="colPanel">${showCols?'הסתרת הצבעים':`צבעים נוספים (${sib.length-1})`}</button>
-   <div class="colpanel" id="colPanel"${showCols?'':' hidden'}>${sib.map(x=>{const xb=size?bestFor(x,size):null;return `<a class="ctile" href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><span class="im">${img(x,160)}</span><span class="cl">${esc(x.color||'צבע '+(sib.indexOf(x)+1))}</span><span class="cp">${xb?ilsR(xb.total):size?'אזל במידה '+esc(size):'מ-'+ilsR(x.minPrice)}</span></a>`}).join('')}</div>`:''}
-   <div class="sizes"><h3>מידה</h3><div class="row">${sizeBtns}</div></div>
+   <div class="meta">${G&&p.variant?`${esc(p.variant)} · `:''}${!G&&p.color?`צבע: ${esc(p.color)} · `:''}${p.code?`קוד דגם ${esc(fmtCode(p.code))} · `:''} ${({w:'לנשים · ',m:'לגברים · ',k:'לילדים · '})[p.gender]||''}נמכר ב-${nStores(p)} ${nStores(p)>1?'חנויות':'חנות'}</div>
+   ${sib.length>1?`<button type="button" class="morecol" id="moreCol" aria-expanded="${showCols}" aria-controls="colPanel">${showCols?(G?'הסתרת האפשרויות':'הסתרת הצבעים'):G?`אפשרויות נוספות: צבע ונפח (${sib.length-1})`:`צבעים נוספים (${sib.length-1})`}</button>
+   <div class="colpanel" id="colPanel"${showCols?'':' hidden'}>${sib.map(x=>{const xb=G?bestFor(x,''):size?bestFor(x,size):null;return `<a class="ctile" href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><span class="im">${img(x,160)}</span><span class="cl">${esc((G?x.variant:x.color)||'אפשרות '+(sib.indexOf(x)+1))}</span><span class="cp">${xb?ilsR(xb.total):size?'אזל במידה '+esc(size):'מ-'+ilsR(x.minPrice)}</span></a>`}).join('')}</div>`:''}
+   ${G?'':`<div class="sizes"><h3>מידה</h3><div class="row">${sizeBtns}</div></div>`}
    ${deal}
-   ${BOT?(size?`<a class="alertbtn" href="https://t.me/${BOT}?start=${esc(p.id)}_${esc(encSize(size))}" target="_blank" rel="noopener">🔔 התראה בטלגרם כשיש מבצע במידה ${esc(size)}</a>`:`<p class="small" style="margin-top:12px">🔔 בחרו מידה כדי לקבל התראה בטלגרם כשיש מבצע.</p>`):''}
-   ${rows?`<h3 style="font-size:16px;margin-top:24px">${size?'שאר החנויות, מהזול ליקר':'המחירים בחנויות, כולל משלוח'}</h3><ol class="rank">${rows}</ol>`:''}
+   ${BOT&&!G?(size?`<a class="alertbtn" href="https://t.me/${BOT}?start=${esc(p.id)}_${esc(encSize(size))}" target="_blank" rel="noopener">🔔 התראה בטלגרם כשיש מבצע במידה ${esc(size)}</a>`:`<p class="small" style="margin-top:12px">🔔 בחרו מידה כדי לקבל התראה בטלגרם כשיש מבצע.</p>`):''}
+   ${rows?`<h3 style="font-size:16px;margin-top:24px">${done?'שאר החנויות, מהזול ליקר':'המחירים בחנויות, כולל משלוח'}</h3><ol class="rank">${rows}</ol>`:''}
   </div></div>`;
 }
 
@@ -684,7 +728,8 @@ function route(){
  const [,kind,arg]=h.split('/');
  let html;
  if(kind==='b'){const items=P.filter(p=>p.brand===arg);html=listing(arg,items,`<span>${esc(arg)}</span>`);}
- else if(kind==='c'){const c=CATS.find(c=>c.id===arg);const items=c?P.filter(p=>effCat(p)===c.id):P;html=listing(c?c.name:'כל הנעליים',items,`<span>${esc(c?c.name:'כל הנעליים')}</span>`,c?c.id:'all');}
+ else if(kind==='c'){const c=CATS.find(c=>c.id===arg);const dp=c?c.dept:'shoes',D=DEPTS.find(d=>d.id===dp);const items=c?P.filter(p=>effCat(p)===c.id):P.filter(p=>p.dept==='shoes');html=listing(c?c.name:D.name,items,`<a href="#/d/${dp}">${esc(D.name)}</a>›<span>${esc(c?c.name:'הכל')}</span>`,c?c.id:'all',dp);}
+ else if(kind==='d'&&DEPTS.some(d=>d.id===arg)){const D=DEPTS.find(d=>d.id===arg);html=listing(D.name,P.filter(p=>p.dept===arg),`<span>${esc(D.name)}</span>`,'all',arg);}
  else if(kind==='s'){$('q').value=arg||'';html=listing(`תוצאות עבור "${arg}"`,searchItems(arg||''),`<span>חיפוש</span>`);}
  else if(kind==='p'&&byId.has(arg)){html=product(byId.get(arg));}
  else if(kind==='deals'){html=dealsPage();}
@@ -695,7 +740,7 @@ function route(){
  $('mainnav').innerHTML=navBar();
  document.querySelectorAll('details[data-fg]').forEach(d=>{if(d.dataset.fg in fgOpen)d.open=fgOpen[d.dataset.fg]});
  document.body.classList.toggle('lock',showF&&!!document.getElementById('fPanel'));
- document.title=kind==='p'&&byId.has(arg)?`${byId.get(arg).brand} ${byId.get(arg).model} – Comprè`:PAGES[kind]?`${PAGES[kind].t} – Comprè`:'Comprè – המחיר הסופי הכי זול לנעליים';
+ document.title=kind==='p'&&byId.has(arg)?`${byId.get(arg).brand} ${byId.get(arg).model} – Comprè`:PAGES[kind]?`${PAGES[kind].t} – Comprè`:'Comprè – איפה הכי משתלם לקנות';
 }
 let lastHash='',lastP=null;
 addEventListener('hashchange',()=>{gi=0;if(!/^#\/p\//.test(location.hash)&&!/^#\/p\//.test(lastHash||''))resetFilters();{const m=location.hash.match(/^#\/p\/(.+)$/),q=m&&byId.get(decodeURIComponent(m[1]));if(!(q&&lastP&&q.fam===lastP.fam))showCols=false;lastP=q||null}route();if(location.hash!==lastHash)scrollTo(0,0);lastHash=location.hash});
