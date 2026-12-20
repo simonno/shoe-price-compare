@@ -54,3 +54,4 @@ for (const p of products) {
 await writeFile('site/data/products.json', JSON.stringify({ collectedAt: new Date().toISOString(), report, products }));
 const multi = products.filter(p => new Set(p.offers.map(o => o.store)).size > 1).length;
 console.log(`${offers.length} offers, ${products.length} products, ${multi} in 2+ stores`);
+for (const p of products.filter(p => p.dept === 'goods' && new Set(p.offers.map(o => o.store)).size > 1).slice(0, 40)) console.log('GOODS2', p.offers.map(o => `${o.store}: ${o.title} = ${o.price}`).join(' || '));
