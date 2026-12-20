@@ -83,7 +83,10 @@ main{min-height:60vh}
 .fchip[aria-pressed="true"] small{color:var(--on-ink-muted)}
 .fchip .sw{width:14px;height:14px;border-radius:50%;border:1px solid var(--line-strong)}
 .filters .price label{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.filters select{height:36px;border:1px solid var(--line-strong);background:var(--surface);padding:0 8px;font:inherit;min-width:200px}
 .filters .price input{width:96px;height:36px;border:1px solid var(--line-strong);background:var(--surface);padding:0 8px;font:inherit}
+.alertbtn{display:inline-flex;align-items:center;gap:8px;margin-top:var(--space-4);min-height:44px;padding:0 var(--space-4);border:1px solid var(--olive);color:var(--olive);text-decoration:none;font-size:15px}
+.alertbtn:hover{background:var(--olive-tint)}
 .clearf{justify-self:start;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;color:var(--sale)}
 @media (max-width:600px){.filters fieldset{grid-template-columns:1fr}.filters legend{padding-top:0}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:var(--space-8) var(--space-6);margin-bottom:var(--space-12)}
@@ -202,8 +205,14 @@ const STORES={
  chozen:{name:'CHOZEN',ship:29,freeOver:199},
  ronenchen:{name:'רונן חן',ship:0,freeOver:0},
  stevemadden:{name:'סטיב מאדן',ship:25,freeOver:299},
- mashbir:{name:'המשביר 365',ship:19.9,freeOver:null}
+ mashbir:{name:'המשביר 365',ship:19.9,freeOver:null},
+ megasport:{name:'מגה ספורט',ship:24.9,freeOver:300},
+ footlocker:{name:'Foot Locker',ship:14.9,freeOver:199},
+ shoesonline:{name:'Shoesonline',ship:19,freeOver:249.01}
 };
+// Telegram username of the deal-alert bot, without @. Empty hides the alert button.
+const BOT='';
+const encSize=s=>String(s).replace(/\.5$/,'p5').replace(/ 1\/3$/,'a').replace(/ 2\/3$/,'b');
 const PENDING=['טרמינל X','Revolve','ASOS','האתר הרשמי של Vagabond'];
 const sizeNum=s=>parseFloat(s)+(/ 1\/3/.test(s)?.33:/ 2\/3/.test(s)?.67:0);
 const GENDER=[['w','נשים',/נשים|women|woman|ladies|\bw\b/i],['m','גברים',/גברים|\bmen\b|\bman\b|\bm\b/i]];
@@ -404,7 +413,7 @@ function home(){
 }
 
 let sortBy='price',onlyMine=false,fBrand='',fColor=new Set(),fStyle=new Set(),fCat='',pMin='',pMax='',showF=false;
-function resetFilters(){fBrand='';fColor=new Set();fStyle=new Set();fCat='';pMin='';pMax=''}
+function resetFilters(){showF=false;onlyMine=false;fBrand='';fColor=new Set();fStyle=new Set();fCat='';pMin='';pMax=''}
 function listing(title,items,crumbs){
  const val=p=>{const b=mysize?bestFor(p,mysize):null;return b?b.total:p.minPrice};
  const base=items.filter(p=>(!onlyMine||!mysize||bestFor(p,mysize))&&inAud(p));
@@ -419,10 +428,12 @@ function listing(title,items,crumbs){
  const shown=groupFams(base.filter(p=>pass(p)));
  const cmp={price:(a,b)=>val(a)-val(b),priceDesc:(a,b)=>val(b)-val(a),disc:(a,b)=>(b.maxList-b.minPrice)/b.maxList-(a.maxList-a.minPrice)/a.maxList,stores:(a,b)=>nStores(b)-nStores(a)};
  shown.sort(cmp[sortBy]||cmp.price);
- const nAct=(fBrand?1:0)+fColor.size+fStyle.size+(fCat?1:0)+(pMin!==''||pMax!==''?1:0);
+ const nAct=(onlyMine&&mysize?1:0)+(fBrand?1:0)+fColor.size+fStyle.size+(fCat?1:0)+(pMin!==''||pMax!==''?1:0);
  const hex=c=>(COLORS.find(x=>x[0]===c)||[])[1]||'';
  const chips=(arr,set,attr,sw)=>arr.map(([k,n])=>`<button type="button" class="fchip" data-${attr}="${esc(k)}" aria-pressed="${set.has(k)}">${sw?`<span class="sw" style="background:${hex(k)}"></span>`:''}${esc(k)}<small>${n}</small></button>`).join('');
  const panel=`<div class="filters" id="fPanel"${showF?'':' hidden'}>
+  <fieldset><legend>מידה</legend><div class="fr"><label class="chip"><input type="checkbox" id="onlyMine"${onlyMine?' checked':''}${mysize?'':' disabled'}> ${mysize?`רק מה שיש במלאי במידה ${esc(mysize)}`:'בחרי מידה בראש העמוד כדי לסנן לפיה'}</label></div></fieldset>
+  ${brandsHere.length>1||fBrand?`<fieldset><legend>מותג</legend><div class="fr"><select id="fBrand" aria-label="מותג"><option value="">כל המותגים</option>${brandsHere.map(([b,n])=>`<option value="${esc(b)}"${b===fBrand?' selected':''}>${esc(b)} (${n})</option>`).join('')}</select></div></fieldset>`:''}
   ${catsHere.length>1||fCat?`<fieldset><legend>סוג</legend><div class="fr">${catsHere.map(([k,n])=>`<button type="button" class="fchip" data-fcat="${esc(k)}" aria-pressed="${fCat===k}">${esc(catName(k))}<small>${n}</small></button>`).join('')}</div></fieldset>`:''}
   ${colorsHere.length?`<fieldset><legend>צבע</legend><div class="fr">${chips(colorsHere,fColor,'fcolor',true)}</div></fieldset>`:''}
   ${stylesHere.length?`<fieldset><legend>סגנון</legend><div class="fr">${chips(stylesHere,fStyle,'fstyle',false)}</div></fieldset>`:''}
@@ -437,8 +448,6 @@ function listing(title,items,crumbs){
  <div class="bar"><h1>${esc(title)}${esc(audName())}</h1>
   ${audTabs()}
   <button type="button" class="chip" id="toggleF" aria-expanded="${showF}" aria-controls="fPanel">סינון${nAct?` (${nAct})`:''}</button>
-  <label class="chip"><input type="checkbox" id="onlyMine"${onlyMine?' checked':''}${mysize?'':' disabled'}> ${mysize?`רק מה שיש במידה ${esc(mysize)}`:'בחרי מידה למעלה כדי לסנן'}</label>
-  ${brandsHere.length>1||fBrand?`<select id="fBrand" aria-label="מותג"><option value="">כל המותגים</option>${brandsHere.map(([b,n])=>`<option value="${esc(b)}"${b===fBrand?' selected':''}>${esc(b)} (${n})</option>`).join('')}</select>`:''}
   <select id="sort" aria-label="מיון"><option value="price"${sortBy==='price'?' selected':''}>מחיר: מהנמוך לגבוה</option><option value="priceDesc"${sortBy==='priceDesc'?' selected':''}>מחיר: מהגבוה לנמוך</option><option value="disc"${sortBy==='disc'?' selected':''}>הנחה הכי גדולה</option><option value="stores"${sortBy==='stores'?' selected':''}>הכי הרבה חנויות</option></select>
   <span class="small">${shown.length} דגמים</span></div>
  ${panel}
@@ -482,6 +491,7 @@ function product(p){
    <div class="colpanel" id="colPanel"${showCols?'':' hidden'}>${sib.map(x=>{const xb=size?bestFor(x,size):null;return `<a class="ctile" href="#/p/${esc(x.id)}"${x===p?' aria-current="true"':''}><span class="im">${img(x,160)}</span><span class="cl">${esc(x.color||'צבע '+(sib.indexOf(x)+1))}</span><span class="cp">${xb?ilsR(xb.total):size?'אזל במידה '+esc(size):'מ-'+ilsR(x.minPrice)}</span></a>`}).join('')}</div>`:''}
    <div class="sizes"><h3>מידה</h3><div class="row">${sizeBtns}</div></div>
    ${deal}
+   ${BOT?(size?`<a class="alertbtn" href="https://t.me/${BOT}?start=${esc(p.id)}_${esc(encSize(size))}" target="_blank" rel="noopener">🔔 התראה בטלגרם כשיש מבצע במידה ${esc(size)}</a>`:`<p class="small" style="margin-top:12px">🔔 בחרי מידה כדי לקבל התראה בטלגרם כשיש מבצע.</p>`):''}
    ${rows?`<h3 style="font-size:16px;margin-top:24px">${size?'שאר החנויות, מהזול ליקר':'המחירים בחנויות, כולל משלוח'}</h3><ol class="rank">${rows}</ol>`:''}
   </div></div>`;
 }
