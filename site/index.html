@@ -326,7 +326,8 @@ const STORES={
  footlocker:{name:'Foot Locker',ship:14.9,freeOver:199},
  shoesonline:{name:'Shoesonline',ship:19,freeOver:249.01},
  homecenter:{name:'הום סנטר',ship:null,freeOver:null},
- idigital:{name:'iDigital',ship:null,freeOver:null}
+ idigital:{name:'iDigital',ship:null,freeOver:null},
+ bug:{name:'באג',ship:null,freeOver:179}
 };
 // Telegram username of the deal-alert bot, without @. Empty hides the alert button.
 const BOT='';
@@ -474,8 +475,9 @@ function build(d){
 // Final price at one store for one size (shipping included).
 function quote(o){
  const st=STORES[o.store];
- const noShip=st.ship==null;
- const ship=noShip?0:st.freeOver!=null&&o.price>=st.freeOver?0:st.ship;
+ const free=st.freeOver!=null&&o.price>=st.freeOver;
+ const noShip=st.ship==null&&!free;
+ const ship=free||noShip?0:st.ship;
  return {o,st,ship,noShip,total:o.price+ship,disc:o.listPrice>o.price?Math.round((1-o.price/o.listPrice)*100):0};
 }
 function rank(p,size){

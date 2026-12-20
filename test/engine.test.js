@@ -163,8 +163,8 @@ test('sizes overrule labels: 40 and under women, 41 and up men, 35 and under kid
 
 import { goodsCode, parseShopifyGoods } from '../lib/adapters/shopify.js';
 test('goods: model numbers and Apple keys', () => {
-  assert.equal(goodsCode('Midea', "מדיח כלים צר שחור 9 תכניות דגם WQP8-W7634-B"), 'WQP8-W7634-B');
-  assert.equal(goodsCode('Jvc', "רמקול נייד 8 אינץ' 30W נטען דגם XS-N3133PB"), 'XS-N3133PB');
+  assert.equal(goodsCode('Midea', "מדיח כלים צר שחור 9 תכניות דגם WQP8-W7634-B"), 'WQP8W7634B');
+  assert.equal(goodsCode('Jvc', "רמקול נייד 8 אינץ' 30W נטען דגם XS-N3133PB"), 'XSN3133PB');
   assert.equal(goodsCode('Apple', 'iPhone 16 Pro', 'Black Titanium / 256GB'), goodsCode('Apple', 'Apple iPhone 16 Pro 256GB', 'Black Titanium'));
   assert.notEqual(goodsCode('Apple', 'iPhone 16 Pro', 'Black / 256GB'), goodsCode('Apple', 'iPhone 16 Pro', 'Black / 512GB'));
   const o = parseShopifyGoods('x', 'https://s', [{ title: 'iPhone 16', vendor: 'iDigital', handle: 'iphone-16', variants: [
@@ -174,4 +174,18 @@ test('goods: model numbers and Apple keys', () => {
   assert.equal(o.length, 2);
   assert.equal(o[0].brand, 'Apple'); assert.equal(o[0].dept, 'goods'); assert.equal(o[1].inStock, false); assert.equal(o[1].listPrice, 3999);
   assert.ok(o[1].url.endsWith('?variant=2'));
+});
+
+import { parseBugListing } from '../lib/adapters/bug.js';
+import { goodsCodes } from '../lib/adapters/shopify.js';
+test('Bug listing cubes and model numbers match Home Center', () => {
+  const html = `<div class="span_4_of_12 col float-right-col product-cube pc-gaee" data-prodID="109509" data-statusid="1"><a><img data-original="https://www.lastprice.co.il/uploadimages/383542(4).jpg" title="מדיח כלים 8 תוכניות Midea WQP8-W7634-B מידאה - באג" alt=""></a> <h4> <a href="/מדיח-midea-44112200" class="tpurl">מדיח</a> </h4> <div class="bottom"> <div class="price"> <span> 1,790 ₪</span> </div> </div></div>
+  <div class="span_4_of_12 col product-cube" data-prodID="2"><img data-original="/x.jpg" title="סמארטפון iPhone 16 128GB אפל - Apple - באג"><h4><a href="/brand/apple/color/black/iphone16/128gb">x</a></h4><div class="price"><span> 3,569 ₪</span></div></div>`;
+  const o = parseBugListing(html);
+  assert.equal(o.length, 2);
+  assert.equal(o[0].brand, 'Midea'); assert.equal(o[0].price, 1790); assert.equal(o[0].article, 'WQP8W7634B');
+  assert.ok(goodsCodes('Midea', 'מדיח כלים צר שחור 9 תכניות דגם WQP8-W7634-B').includes('WQP8W7634B'));
+  assert.equal(o[1].brand, 'Apple');
+  assert.equal(o[1].article, goodsCodes('Apple', 'iPhone 16', 'Black / 128GB')[0]);
+  assert.ok(goodsCodes('Hoover', 'מכונת כביסה Hoover HBR 412BL10G-80').includes('HBR412BL10G80'));
 });

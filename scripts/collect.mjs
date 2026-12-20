@@ -4,6 +4,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { STORES } from '../lib/stores.js';
 import { collectShopify } from '../lib/adapters/shopify.js';
 import { matchOffers } from '../lib/match.js';
+import { collectBug } from '../lib/adapters/bug.js';
 import sharp from 'sharp';
 
 // Scores each photo by how white its border is: clean packshots sit on white,
@@ -25,9 +26,9 @@ async function whiteBorder(src) {
 
 const report = {}, offers = [];
 for (const [id, s] of Object.entries(STORES)) {
-  if (s.source.type !== 'shopify') continue;
+  if (!['shopify', 'bug'].includes(s.source.type)) continue;
   try {
-    const got = await collectShopify(id, s);
+    const got = s.source.type === 'bug' ? await collectBug(s) : await collectShopify(id, s);
     offers.push(...got);
     report[id] = { ok: true, offers: got.length };
   } catch (e) { report[id] = { ok: false, error: e.message }; }
