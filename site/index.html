@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>איפה הכי זול – השוואת מחיר סופי</title>
+<title>comprè – המחיר הסופי הכי זול לנעליים</title>
+<meta name="description" content="comprè משווה את המחיר הסופי של נעליים בחנויות בישראל, כולל מבצעים, משלוח ומלאי במידה שלך.">
 <meta name="description" content="משווים מחיר סופי לנעליים בין חנויות: מלאי לפי מידה, מבצעים ומשלוח. מוצאים איפה הכי משתלם לקנות.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Design language: "איפה הכי זול – שפת עיצוב" (boutique). Tokens mirror project/tokens.json there. */
+/* Design language: comprè (boutique) (boutique). Tokens mirror project/tokens.json there. */
 :root{color-scheme:light;
 --surface:#f6f1ea;--surface-raised:#fbf8f3;--surface-sunk:#ede6dc;--ink:#1c1a17;--ink-muted:#6b6358;--ink-faint:#9a9187;--on-ink:#f6f1ea;--on-ink-muted:#c9c0b4;
 --line:#e3dbd0;--line-strong:#cfc4b5;--olive:#4a5a3c;--olive-tint:#e4e6da;--sale:#8e2f25;--focus:#4a5a3c;
@@ -31,6 +32,15 @@ h1,h2,h3{font-family:var(--font-serif);font-weight:400;line-height:1.15;margin:0
 .top .wrap{display:flex;align-items:center;gap:var(--space-6);min-height:76px;flex-wrap:wrap;padding-block:var(--space-3)}
 .logo{font:400 30px/1 var(--font-serif);text-decoration:none;white-space:nowrap}
 .logo span{color:var(--olive)}
+.footnav{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-3) var(--space-5);margin-bottom:var(--space-4)}
+.footnav a{color:var(--ink);text-decoration:none;font-size:14px}.footnav a:hover{text-decoration:underline}
+.logo.sm{font-size:24px;margin-inline-end:var(--space-3)}
+.page{max-width:720px;margin:var(--space-8) 0 var(--space-12)}
+.page h1{font-size:clamp(34px,4.6vw,48px);margin-bottom:var(--space-6)}
+.page h2{font-size:22px;margin:var(--space-8) 0 var(--space-3)}
+.page p,.page li{font-size:16px;line-height:1.75;color:var(--ink)}
+.page ul{padding-inline-start:20px}.page .lead{font-size:19px;color:var(--ink-muted)}
+.page .upd{color:var(--ink-faint);font-size:13px;margin-top:var(--space-8)}
 .sbox{position:relative;flex:1 1 360px}
 .sbox input{width:100%;height:48px;border:1px solid var(--line-strong);border-radius:var(--radius-round);padding:0 48px 0 20px;font-size:16px;background:var(--surface-raised);color:var(--ink)}
 .sbox input::placeholder{color:var(--ink-muted)}
@@ -178,7 +188,7 @@ main{min-height:60vh}
 
 <header class="top">
  <div class="wrap">
-  <a class="logo" href="#/">איפה <span>הכי זול</span></a>
+  <a class="logo" href="#/" lang="it" dir="ltr" aria-label="comprè, לעמוד הראשי">compr<span>è</span></a>
   <a class="navl" href="#/deals">מבצעים</a>
   <div class="sbox" role="search">
    <label for="q" class="small" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">חיפוש</label>
@@ -195,7 +205,11 @@ main{min-height:60vh}
 <main id="app" class="wrap" aria-live="polite"><p class="empty">טוען מחירים עדכניים…</p></main>
 
 
-<footer class="wrap foot" id="foot"></footer>
+<footer class="wrap foot">
+ <nav class="footnav" aria-label="מידע על האתר"><a class="logo sm" href="#/" lang="it" dir="ltr">compr<span>è</span></a><a href="#/about">אודות</a><a href="#/how">איך מחשבים את המחיר</a><a href="#/privacy">פרטיות</a><a href="#/terms">תנאי שימוש</a><a href="#/contact">יצירת קשר</a></nav>
+ <div id="foot"></div>
+ <div class="small" style="margin-top:12px">© 2026 comprè</div>
+</footer>
 
 <script>
 {
@@ -502,6 +516,47 @@ function searchItems(q){
 }
 
 // ---------- router ----------
+
+// Business details. CONTACT is the public email; empty shows a note instead.
+const CONTACT='';
+const PAGES={
+ about:{t:'אודות',h:()=>`<p class="lead">comprè עוזרת לך לקנות נעליים במחיר הסופי הכי נמוך, בלי לפתוח עשר לשוניות.</p>
+  <p>אותו דגם בדיוק נמכר בכמה חנויות בישראל, ולכל אחת מחיר אחר, מבצע אחר, דמי משלוח אחרים ומלאי אחר במידות. אנחנו אוספים את כל זה למקום אחד, מסננים לפי המידה שלך, ומראים איפה הכי משתלם לקנות ולמה.</p>
+  <h2>מה תמצאי כאן</h2><ul>
+  <li>השוואה של המחיר הסופי, כולל משלוח, לכל דגם ולכל מידה.</li>
+  <li>רק חנויות שיש בהן את המידה שלך במלאי.</li>
+  <li>הסבר קצר ליד כל מחיר: מבצע, משלוח חינם, או כמה זה זול יותר מהחנות הבאה.</li>
+  <li>עמוד מבצעים עם ההנחות הכי משמעותיות, והתראות על מבצעים לדגם שאת מחכה לו.</li></ul>
+  <h2>החנויות</h2><p>היום אנחנו משווים את ${Object.values(STORES).map(s=>s.name).join(', ')}. חנויות נוספות מצטרפות בהדרגה.</p>
+  <h2>איך אנחנו מרוויחים</h2><p>השימוש באתר חינם. בחלק מהחנויות ייתכן שנקבל עמלה קטנה כשקונים דרך הקישור שלנו. העמלה לא משפיעה על המחיר שאת משלמת ולא על סדר התוצאות: הדירוג תמיד לפי המחיר הסופי בלבד.</p>`},
+ how:{t:'איך מחשבים את המחיר',h:()=>`<p class="lead">המחיר שמופיע הוא מה שתשלמי בפועל עד הבית, לא מחיר המדבקה.</p>
+  <h2>מה נכנס לחישוב</h2><ul>
+  <li><b>מחיר המוצר בחנות</b>, כולל מבצע שמופיע באתר החנות.</li>
+  <li><b>דמי משלוח</b> לפי המדיניות של כל חנות, כולל סף למשלוח חינם.</li>
+  <li><b>מלאי במידה שבחרת</b>: חנות שאזלה בה המידה לא מדורגת.</li>
+  <li><b>מסים ומכס</b> בהזמנה מחו"ל, לפי כללי היבוא האישי, כשחנויות כאלה מצטרפות.</li></ul>
+  <h2>מועדוני לקוחות וקופונים</h2><p>כשיש למועדון הנחה קבועה וידועה, נציג גם את המחיר לחברי המועדון בנפרד. קופונים אישיים לא נכללים.</p>
+  <h2>כל כמה זמן זה מתעדכן</h2><p>המחירים והמלאי מתעדכנים אוטומטית כמה פעמים ביום. מחירים בחנויות יכולים להשתנות בכל רגע, ולכן המחיר הקובע הוא תמיד המחיר באתר החנות בזמן הקנייה.</p>`},
+ privacy:{t:'מדיניות פרטיות',h:()=>`<p class="lead">אין צורך להירשם כדי להשתמש ב-comprè, ואנחנו לא מבקשים פרטים אישיים.</p>
+  <h2>מה נשמר אצלך בדפדפן</h2><p>המידה שבחרת והלשונית (נשים, גברים, ילדים) נשמרות בדפדפן שלך בלבד, כדי שלא תצטרכי לבחור אותן שוב. הן לא נשלחות אלינו. אפשר למחוק אותן דרך ניקוי נתוני האתר בדפדפן.</p>
+  <h2>התראות בטלגרם</h2><p>אם ביקשת התראה על מבצע, נשמרים מזהה הצ'אט שלך בטלגרם, הדגם והמידה שביקשת. אנחנו משתמשים בהם רק כדי לשלוח לך את ההתראות. כדי להפסיק ולמחוק אותם, שלחי לבוט <b>/stop all</b>.</p>
+  <h2>מעבר לחנויות</h2><p>כשאת לוחצת על קישור לחנות, את עוברת לאתר שלה, והמדיניות שלה חלה שם. ייתכן שהקישור יכלול סימון שמזהה שהגעת מ-comprè.</p>
+  <h2>אחסון</h2><p>האתר מאוחסן אצל ספק אחסון שעשוי לשמור רישומי גישה טכניים, כמו כתובת IP, לצורכי אבטחה. אנחנו לא משתמשים בעוגיות פרסום ולא מוכרים מידע.</p>
+  <h2>שאלות</h2><p>${CONTACT?`לכל שאלה: <a href="mailto:${CONTACT}">${CONTACT}</a>`:'אפשר לפנות אלינו דרך עמוד <a href="#/contact">יצירת קשר</a>.'}</p>
+  <p class="upd">עודכן לאחרונה: דצמבר 2026</p>`},
+ terms:{t:'תנאי שימוש',h:()=>`<p class="lead">comprè הוא שירות השוואת מחירים. אנחנו לא מוכרים מוצרים.</p><ul>
+  <li>הקנייה עצמה, התשלום, המשלוח, ההחזרות והאחריות הם בין הקונה לבין החנות.</li>
+  <li>המחירים, המבצעים והמלאי נאספים אוטומטית ועשויים להשתנות או להתעדכן באיחור. המחיר הקובע הוא המחיר באתר החנות בזמן הקנייה.</li>
+  <li>אנחנו עושים מאמץ להתאים בין אותו דגם בחנויות שונות, אבל כדאי לוודא בעמוד החנות שהדגם, הצבע והמידה הם מה שחיפשת.</li>
+  <li>התמונות ושמות המותגים שייכים לבעליהם ולחנויות שמהן נלקחו.</li>
+  <li>השימוש באתר חינם וניתן כמו שהוא, בלי התחייבות לזמינות רציפה.</li></ul>
+  <p class="upd">עודכן לאחרונה: דצמבר 2026</p>`},
+ contact:{t:'יצירת קשר',h:()=>`<p class="lead">נשמח לשמוע: שאלות, טעויות במחיר, חנות שחסרה, או שיתוף פעולה.</p>
+  ${CONTACT?`<p><b>מייל:</b> <a href="mailto:${CONTACT}">${CONTACT}</a></p>`:'<p><b>מייל:</b> כתובת המייל תתפרסם כאן בקרוב.</p>'}
+  ${BOT?`<p><b>התראות על מבצעים:</b> <a href="https://t.me/${BOT}" target="_blank" rel="noopener">@${BOT}</a> בטלגרם.</p>`:''}
+  <h2>לחנויות ולמותגים</h2><p>רוצים שהמוצרים שלכם יופיעו ב-comprè, או לשלוח לנו קובץ מוצרים רשמי? נשמח לדבר${CONTACT?` ב-<a href="mailto:${CONTACT}">${CONTACT}</a>`:''}.</p>`}
+};
+function infoPage(k){return `<nav class="crumbs"><a href="#/">ראשי</a>›<span>${esc(PAGES[k].t)}</span></nav><article class="page"><h1>${esc(PAGES[k].t)}</h1>${PAGES[k].h()}</article>`}
 function route(){
  const h=decodeURIComponent(location.hash.slice(1)||'/');
  const [,kind,arg]=h.split('/');
@@ -511,9 +566,10 @@ function route(){
  else if(kind==='s'){$('q').value=arg||'';html=listing(`תוצאות עבור "${arg}"`,searchItems(arg||''),`<span>חיפוש</span>`);}
  else if(kind==='p'&&byId.has(arg)){html=product(byId.get(arg));}
  else if(kind==='deals'){html=dealsPage();}
+ else if(PAGES[kind]){html=infoPage(kind);}
  else html=home();
  $('app').innerHTML=html;
- document.title=kind==='p'&&byId.has(arg)?`${byId.get(arg).brand} ${byId.get(arg).model} – איפה הכי זול`:'איפה הכי זול – השוואת מחיר סופי';
+ document.title=kind==='p'&&byId.has(arg)?`${byId.get(arg).brand} ${byId.get(arg).model} – comprè`:PAGES[kind]?`${PAGES[kind].t} – comprè`:'comprè – המחיר הסופי הכי זול לנעליים';
 }
 let lastHash='',lastP=null;
 addEventListener('hashchange',()=>{gi=0;if(!/^#\/p\//.test(location.hash)&&!/^#\/p\//.test(lastHash||''))resetFilters();{const m=location.hash.match(/^#\/p\/(.+)$/),q=m&&byId.get(decodeURIComponent(m[1]));if(!(q&&lastP&&q.fam===lastP.fam))showCols=false;lastP=q||null}route();if(location.hash!==lastHash)scrollTo(0,0);lastHash=location.hash});

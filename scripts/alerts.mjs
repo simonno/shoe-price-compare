@@ -46,7 +46,7 @@ async function quotes(p, size) {
 const ils = n => '₪' + (Math.round(n * 100) / 100).toLocaleString('he-IL');
 
 const HELP = [
-  'היי! אני שולח התראה כשיש מבצע על נעל שאת מחכה לה.',
+  'היי! אני הבוט של comprè. אני שולח התראה כשיש מבצע על נעל שאת מחכה לה.',
   '',
   'כתבי לי דגם ומידה, למשל:',
   'blanca vagabond 39',
